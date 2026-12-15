@@ -25,7 +25,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
 /* ---------- Static server (local mode) ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
+  '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
 function serve() {
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
@@ -138,6 +138,24 @@ async function desktop(browser, base, w, h) {
   ok(ids.length === 14 && MAIN === 9, `${label}: 14 slides with 9 main ones (found ${ids.length}, ${MAIN})`);
   ok(steps.every(s => s <= 4), `${label}: 4 reveals or fewer per slide`);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${label}: no scrollbars in present mode`);
+
+  // QR code to the live web demo: slide 01 only, 48 px from the top and right edges, opens a new tab, never moves the deck
+  const qr = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('.slide a.cover-qr')];
+    const a = links[0], s = document.getElementById('slide-01');
+    const q = a.getBoundingClientRect(), S = s.getBoundingClientRect(), k = S.width / 1600;
+    let moved = false;
+    a.addEventListener('click', e => e.preventDefault(), { once: true });
+    const before = Deck.index; a.click(); moved = Deck.index !== before;
+    return { n: links.length, inSlide: a.closest('.slide').id, href: a.getAttribute('href'), target: a.target, rel: a.rel, aria: a.getAttribute('aria-label'),
+      img: a.querySelector('img').getAttribute('src'), caption: a.textContent.trim(),
+      top: Math.round((q.top - S.top) / k), right: Math.round((S.right - q.right) / k), moved };
+  });
+  ok(qr.n === 1 && qr.inSlide === 'slide-01', `${label}: QR code only on slide 01`);
+  ok(qr.href === 'https://mancupfire.github.io/sensora-bus-digital-twin/#overview' && qr.target === '_blank' && /noopener/.test(qr.rel) && !!qr.aria, `${label}: QR link, new tab, noopener, aria-label`);
+  ok(qr.img === 'assets/img/qr-web-demo.svg' && qr.caption === 'Scan to open the live web demo', `${label}: QR image and caption`);
+  ok(qr.top === 48 && qr.right === 48, `${label}: QR box 48 px from top and right (got ${qr.top}, ${qr.right})`);
+  ok(!qr.moved, `${label}: clicking the QR code does not change slide`);
 
   // Deep links: a fresh load of each #slide-NN opens that slide in its first state
   for (let i = 0; i < ids.length; i++) {

@@ -252,8 +252,17 @@ html.present .closing[data-step]:not(.on) .nextq { opacity: 0; transition-delay:
 /* ---------- 01 Cover ---------- */
 .cover { background: #0E2A57; color: #fff; }
 .cover-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cover-text { position: absolute; left: 31%; right: 6%; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
-.cover h1 { font: 800 66px/1.06 var(--head); letter-spacing: -.015em; color: #fff; max-width: 960px; }
+.cover-text { position: absolute; left: 31%; right: 384px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.cover h1 { font: 800 62px/1.06 var(--head); letter-spacing: -.015em; color: #fff; }
+/* QR code to the live web demo: slide 01 only, 48 px from the top and right edges */
+.cover-qr {
+  position: absolute; top: 48px; right: 48px; z-index: 2; padding: 8px 14px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: #fff; border-radius: 12px; color: var(--ink); text-decoration: none;
+}
+.cover-qr img { width: 239px; height: 239px; }
+.cover-qr span { font-size: 18px; font-weight: 600; line-height: 1.25; text-align: center; color: var(--ink); white-space: nowrap; }
+.cover-qr:focus-visible { outline: 3px solid #8FD3C8; outline-offset: 3px; }
 .cover .presenter { font-size: 26px; margin-top: 30px; color: #E3ECF5; display: flex; align-items: center; gap: 14px; }
 .cover .presenter::before { content: ''; width: 46px; height: 4px; background: var(--red); border-radius: 2px; }
 .cover .lead-q { font: 600 32px/1.25 var(--head); color: #fff; margin-top: 54px; max-width: 900px; }
@@ -548,8 +557,11 @@ html:not(.present) .flow .decision { border: 2px solid var(--amber); border-radi
 html:not(.present) .flow .decision svg, html:not(.present) .flow svg.arrows { display: none; }
 html:not(.present) .flow .decision span { width: auto; }
 html:not(.present) .nodes6 { flex-wrap: wrap; }
-html:not(.present) .cover { min-height: 520px; display: block; }
-html:not(.present) .cover-text { left: 31%; right: 5%; }
+html:not(.present) .cover { min-height: 520px; display: flex; flex-direction: column; overflow: hidden; }
+html:not(.present) .cover-text { position: relative; inset: auto; padding: 56px 5% 8px 31%; }
+html:not(.present) .cover-qr { position: relative; top: auto; right: auto; order: 2; align-self: center; width: 232px; margin: 16px 0 22px; }
+html:not(.present) .cover-qr img { width: 216px; height: 216px; }
+html:not(.present) .cover-qr span { font-size: 15px; white-space: normal; }
 html:not(.present) .cover h1 { font-size: 26px; }
 html:not(.present) .cover .presenter { font-size: 15px; margin-top: 14px; }
 html:not(.present) .cover .lead-q { font-size: 18px; margin-top: 18px; }
