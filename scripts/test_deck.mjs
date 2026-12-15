@@ -64,6 +64,10 @@ function watch(page, origin, label) {
     if (!u.startsWith(origin)) failures.push(`${label}: request to another domain: ${u}`);
   });
 }
+// Wait until the notes files have finished loading, so leaving the page does not cancel them.
+async function notesLoaded(page) {
+  await page.waitForFunction(() => ['content/SCRIPT_EN.md', 'content/data.json'].every(f => performance.getEntriesByName(new URL(f, location.href).href).some(e => e.responseEnd > 0)), null, { timeout: 20000 }).catch(() => {});
+}
 async function settle(page) {
   await page.waitForTimeout(250);
   await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
@@ -127,6 +131,7 @@ async function desktop(browser, base, w, h) {
   const url = base + 'index.html';
   await page.goto(url + '#slide-01');
   await page.waitForFunction(() => window.Deck && Deck.index === 0);
+  await notesLoaded(page);
   const ids = await page.evaluate(() => Deck.slides.map(s => s.id));
   const steps = await page.evaluate(() => Deck.slides.map((s, i) => Deck.stepsOf(i)));
   const MAIN = await page.evaluate(() => Deck.MAIN);
@@ -139,6 +144,7 @@ async function desktop(browser, base, w, h) {
     await page.goto('about:blank');
     await page.goto(url + '#' + ids[i]);
     await page.waitForFunction(() => window.Deck && Deck.index >= 0);
+    await notesLoaded(page);
     const st = await page.evaluate(() => ({ i: Deck.index, k: Deck.step, cur: document.querySelector('.slide.is-current').id, counter: document.getElementById('counter').textContent }));
     ok(st.i === i && st.k === 0 && st.cur === ids[i], `${label}: deep link #${ids[i]} opens it (got ${st.cur}, step ${st.k})`);
     const want = i < MAIN ? `${String(i + 1).padStart(2, '0')} / 09` : `Backup ${i - MAIN + 1} / 5`;
@@ -148,6 +154,7 @@ async function desktop(browser, base, w, h) {
   // Full run forwards with the right arrow, then backwards with the left arrow
   await page.goto('about:blank'); await page.goto(url + '#slide-01');
   await page.waitForFunction(() => window.Deck && Deck.index === 0);
+  await notesLoaded(page);
   const expectFwd = steps.slice(0, MAIN).reduce((a, b) => a + b, 0) + MAIN - 1;
   let seq = [];
   for (let n = 0; n < expectFwd; n++) { await page.keyboard.press('ArrowRight'); seq.push(await page.evaluate(() => [Deck.index, Deck.step])); }
