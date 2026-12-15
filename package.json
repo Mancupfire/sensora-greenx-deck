@@ -1,0 +1,11 @@
+{
+  "name": "sensora-greenx-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test_deck.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

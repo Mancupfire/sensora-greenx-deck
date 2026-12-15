@@ -1,0 +1,13 @@
+# never publish
+private/
+PROMPT.md
+START_HERE_vi.md
+CLAUDE.md
+content/SLIDES.md
+.claude/
+# tools
+node_modules/
+__pycache__/
+test-results/
+screenshots/
+.DS_Store

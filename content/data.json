@@ -1,0 +1,175 @@
+{
+ "note": "Values with show=true appear on the named slide exactly as in 'text'. 'exact' keeps the stored value.",
+ "cabinPoints": [
+  {
+   "name": "Driver's head",
+   "aiSplit": "used in training",
+   "T_cfd": 22.99,
+   "T_ai": 23.02,
+   "v_cfd": 0.318,
+   "v_ai": 0.37,
+   "slide02": [
+    "23.0 °C",
+    "0.32 m/s"
+   ],
+   "slide05": [
+    "22.99",
+    "23.02",
+    "0.32",
+    "0.37"
+   ],
+   "show": true
+  },
+  {
+   "name": "Front aisle",
+   "aiSplit": "new to AI",
+   "T_cfd": 22.78,
+   "T_ai": 22.62,
+   "v_cfd": 0.304,
+   "v_ai": 0.264,
+   "slide02": [
+    "22.8 °C",
+    "0.30 m/s"
+   ],
+   "slide05": [
+    "22.78",
+    "22.62",
+    "0.30",
+    "0.26"
+   ],
+   "show": true
+  },
+  {
+   "name": "Middle door",
+   "aiSplit": "used in training",
+   "T_cfd": 21.68,
+   "T_ai": 21.55,
+   "v_cfd": 0.193,
+   "v_ai": 0.168,
+   "slide02": [
+    "21.7 °C",
+    "0.19 m/s"
+   ],
+   "slide05": [
+    "21.68",
+    "21.55",
+    "0.19",
+    "0.17"
+   ],
+   "show": true
+  },
+  {
+   "name": "Rear seat",
+   "aiSplit": "new to AI",
+   "T_cfd": 22.49,
+   "T_ai": 22.36,
+   "v_cfd": 0.024,
+   "v_ai": 0.136,
+   "slide02": [
+    "22.5 °C",
+    "0.02 m/s"
+   ],
+   "slide05": [
+    "22.49",
+    "22.36",
+    "0.02",
+    "0.14"
+   ],
+   "show": true
+  }
+ ],
+ "roomCases": {
+  "slide": "06",
+  "total": 75,
+  "train": 51,
+  "tune": 12,
+  "test": 12,
+  "show": true
+ },
+ "methods": [
+  {
+   "slide": "06",
+   "name": "CFD",
+   "text": [
+    "about 2 hours",
+    "reference",
+    "–"
+   ],
+   "show": true
+  },
+  {
+   "slide": "06",
+   "name": "PN (AI)",
+   "text": [
+    "0.524 s",
+    "0.4016 ± 0.0150 K",
+    "15.2 MB"
+   ],
+   "show": true
+  },
+  {
+   "slide": "06",
+   "name": "GINO (AI)",
+   "text": [
+    "5.014 s",
+    "0.2552 ± 0.0043 K",
+    "22.9 MB"
+   ],
+   "show": true
+  },
+  {
+   "slide": "06",
+   "name": "Interpolation",
+   "text": [
+    "0.173 s",
+    "0.1747 K",
+    "4.1 GB"
+   ],
+   "show": true
+  }
+ ],
+ "sensorTest": {
+  "slide": "07",
+  "text": [
+   "0.055–0.075 K",
+   "0.286 K",
+   "2 to 5 of 12",
+   "±0.5 K"
+  ],
+  "show": true
+ },
+ "videoChapters": {
+  "slide": "02",
+  "file": "assets/video/cabin-tour.mp4",
+  "durationSeconds": 21.67,
+  "chapters": [
+   {
+    "label": "Temperature, front to rear",
+    "start": 0.0
+   },
+   {
+    "label": "Temperature, floor to ceiling",
+    "start": 5.9
+   },
+   {
+    "label": "Airspeed, floor to ceiling",
+    "start": 11.0
+   },
+   {
+    "label": "Temperature at seated head height",
+    "start": 16.2
+   }
+  ]
+ },
+ "targetSeconds": {
+  "01": 20,
+  "02": 60,
+  "03": 60,
+  "04": 50,
+  "05": 60,
+  "06": 65,
+  "07": 60,
+  "08": 50,
+  "09": 75
+ }
+}
