@@ -1,6 +1,6 @@
-# Sensora Bus × GreenX: slide trình chiếu trên trình duyệt
+# Sensora Bus: slide trình chiếu trên trình duyệt
 
-Bộ slide 9 trang chính và 5 trang dự phòng, chạy trong trình duyệt, không cần cài đặt gì khi trình bày.
+Bộ slide về cảm biến ảo (virtual sensing) cho khoang xe buýt: 9 trang chính và 5 trang dự phòng, chạy trong trình duyệt, không cần cài đặt gì khi trình bày.
 Chữ trên slide bằng tiếng Anh. File này hướng dẫn bằng tiếng Việt.
 
 ## Mở trên máy của mình
@@ -27,9 +27,10 @@ Sau khi trang đã tải xong, có thể ngắt mạng: mọi thứ (chữ, hìn
 | Esc | Đóng bảng đang mở |
 
 Bút bấm trình chiếu (clicker) gửi PageDown/PageUp nên dùng được ngay.
-Đồng hồ tự chạy khi mở slide 02, chuyển màu cam lúc 9:00 và đỏ lúc 10:00. Nút ở góc trên bên phải để dừng hoặc đặt lại.
+Đồng hồ tự chạy khi mở slide 02, chuyển màu cam lúc 10:00 và đỏ lúc 11:00. Nút ở góc trên bên phải để dừng hoặc đặt lại.
 Hết slide 09 là hết bài nói: bấm tiếp sẽ dừng lại và hiện nút "Backup slides".
 Mở thẳng một slide bằng đường dẫn, ví dụ `index.html#slide-05`.
+Mã QR trên slide 01 và slide 07 mở bản demo xe buýt trực tuyến.
 
 ## Sửa nội dung
 
@@ -41,7 +42,7 @@ Mở thẳng một slide bằng đường dẫn, ví dụ `index.html#slide-05`.
 
 ## Làm lại file PDF
 
-`python3 scripts/build_pdf.py` tạo `Sensora-GreenX-deck.pdf`: mỗi slide một trang, mọi phần hiện dần đều hiện, video thay bằng ảnh đại diện.
+`python3 scripts/build_pdf.py` tạo `Sensora-Bus-deck.pdf`: mỗi slide một trang, mọi phần hiện dần đều hiện, video thay bằng ảnh đại diện.
 Cần Google Chrome hoặc Chromium trên máy.
 
 ## Kiểm tra tự động (chỉ khi phát triển)

@@ -1,5 +1,5 @@
 {
- "note": "Values with show=true appear on the named slide exactly as in 'text'. 'exact' keeps the stored value.",
+ "note": "Bus only. Numbers come from the bus demo's metrics.json (run 20261110T025048Z) and the stored probe values.",
  "cabinPoints": [
   {
    "name": "Driver's head",
@@ -12,13 +12,13 @@
     "23.0 °C",
     "0.32 m/s"
    ],
-   "slide05": [
+   "show": true,
+   "slide12": [
     "22.99",
     "23.02",
     "0.32",
     "0.37"
-   ],
-   "show": true
+   ]
   },
   {
    "name": "Front aisle",
@@ -31,13 +31,13 @@
     "22.8 °C",
     "0.30 m/s"
    ],
-   "slide05": [
+   "show": true,
+   "slide12": [
     "22.78",
     "22.62",
     "0.30",
     "0.26"
-   ],
-   "show": true
+   ]
   },
   {
    "name": "Middle door",
@@ -50,13 +50,13 @@
     "21.7 °C",
     "0.19 m/s"
    ],
-   "slide05": [
+   "show": true,
+   "slide12": [
     "21.68",
     "21.55",
     "0.19",
     "0.17"
-   ],
-   "show": true
+   ]
   },
   {
    "name": "Rear seat",
@@ -69,77 +69,17 @@
     "22.5 °C",
     "0.02 m/s"
    ],
-   "slide05": [
+   "show": true,
+   "slide12": [
     "22.49",
     "22.36",
     "0.02",
     "0.14"
-   ],
-   "show": true
+   ]
   }
  ],
- "roomCases": {
-  "slide": "06",
-  "total": 75,
-  "train": 51,
-  "tune": 12,
-  "test": 12,
-  "show": true
- },
- "methods": [
-  {
-   "slide": "06",
-   "name": "CFD",
-   "text": [
-    "about 2 hours",
-    "reference",
-    "–"
-   ],
-   "show": true
-  },
-  {
-   "slide": "06",
-   "name": "PN (AI)",
-   "text": [
-    "0.524 s",
-    "0.4016 ± 0.0150 K",
-    "15.2 MB"
-   ],
-   "show": true
-  },
-  {
-   "slide": "06",
-   "name": "GINO (AI)",
-   "text": [
-    "5.014 s",
-    "0.2552 ± 0.0043 K",
-    "22.9 MB"
-   ],
-   "show": true
-  },
-  {
-   "slide": "06",
-   "name": "Interpolation",
-   "text": [
-    "0.173 s",
-    "0.1747 K",
-    "4.1 GB"
-   ],
-   "show": true
-  }
- ],
- "sensorTest": {
-  "slide": "07",
-  "text": [
-   "0.055–0.075 K",
-   "0.286 K",
-   "2 to 5 of 12",
-   "±0.5 K"
-  ],
-  "show": true
- },
  "videoChapters": {
-  "slide": "02",
+  "slide": "07",
   "file": "assets/video/cabin-tour.mp4",
   "durationSeconds": 21.67,
   "chapters": [
@@ -161,15 +101,121 @@
    }
   ]
  },
+ "hiddenBlockTest": {
+  "slide": "05",
+  "points": 156444,
+  "temperatureMAE_C": [
+   [
+    "One average value for the whole cabin",
+    3.64
+   ],
+   [
+    "Fill in from the nearest known points",
+    3.25
+   ],
+   [
+    "Our AI model",
+    1.24
+   ]
+  ],
+  "airspeedMAE_ms": {
+   "nearest": 0.28,
+   "ai": 0.11,
+   "aiWithAirRule": 0.43
+  }
+ },
  "targetSeconds": {
-  "01": 20,
-  "02": 60,
-  "03": 60,
-  "04": 50,
-  "05": 60,
-  "06": 65,
+  "01": 30,
+  "02": 55,
+  "03": 50,
+  "04": 65,
+  "05": 80,
+  "06": 55,
   "07": 60,
-  "08": 50,
-  "09": 75
- }
+  "08": 65,
+  "09": 45
+ },
+ "checks": [
+  {
+   "slide": "02",
+   "text": [
+    "23.0 °C",
+    "0.32 m/s",
+    "22.8 °C",
+    "0.30 m/s",
+    "21.7 °C",
+    "0.19 m/s",
+    "22.5 °C",
+    "0.02 m/s",
+    "1.3 °C",
+    "2.4 °C"
+   ]
+  },
+  {
+   "slide": "04",
+   "text": [
+    "1.2 million",
+    "70%",
+    "15%",
+    "0.2 s"
+   ]
+  },
+  {
+   "slide": "05",
+   "text": [
+    "3.64 °C",
+    "3.25 °C",
+    "1.24 °C",
+    "0.11 m/s",
+    "0.28 m/s",
+    "0.43 m/s",
+    "0.1%",
+    "156,444"
+   ]
+  },
+  {
+   "slide": "08",
+   "text": [
+    "No data yet",
+    "Two new simulations"
+   ]
+  },
+  {
+   "slide": "11",
+   "text": [
+    "3.64 °C",
+    "4.54 °C",
+    "0.51 m/s",
+    "3.25 °C",
+    "5.00 °C",
+    "1.29 °C",
+    "2.57 °C",
+    "0.12 m/s",
+    "1.24 °C",
+    "2.52 °C",
+    "1.21 °C",
+    "2.62 °C",
+    "4.74 °C",
+    "1.88 °C"
+   ]
+  },
+  {
+   "slide": "12",
+   "text": [
+    "22.78",
+    "22.62",
+    "22.49",
+    "22.36",
+    "22.99",
+    "23.02",
+    "21.68",
+    "21.55",
+    "0.14",
+    "0.37",
+    "0.17",
+    "0.26",
+    "1.24 °C"
+   ]
+  }
+ ]
 }

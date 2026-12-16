@@ -1,114 +1,100 @@
 # Speaker script
 
-Target: 8 to 10 minutes. The text is spoken by the presenter and shown in the notes panel.
+Target: 10 minutes. The text is spoken by the presenter and shown in the notes panel.
 
 ## 01 Title
-Target: 20 seconds
+Target: 30 seconds
 
 Good morning, everyone, and thank you for your time.
 
-My talk is about one simple question: can a few sensors tell us how warm it is where passengers sit on a bus?
+Today I will talk about virtual sensing for a bus cabin: how we can know the air where passengers are, without putting a sensor there.
 
-I will define the problem, show four challenges and our answers, and finish with three requests.
+I will start with the problem and our objectives. Then I will explain the method and the key results, show how we can apply it, and finish with a demo on a bus.
 
-## 02 Can a few sensors tell us?
-Target: 60 seconds
+## 02 The problem
+Target: 55 seconds
 
-Let me start with a video. This is the inside of a bus. The colours show the air temperature. Blue is 18 degrees, and red is 28 degrees.
+Let me start with a simple question. If a bus has one temperature sensor, what does it tell us?
 
-There is a driver and six passengers. It is 35 degrees outside, and the air from the vents is 18 degrees.
+Here is our simulated bus, on a hot day, with a driver and six passengers. Near the driver's head, the air is 23 degrees. At the middle door, it is 21.7. That is 1.3 degrees of difference, inside the same bus, at the same time. The airflow changes even more. Near the driver, it is 0.32 metres per second. At the rear seat, the air is almost still.
 
-Now look at the table. These numbers are not measurements. They come from computational fluid dynamics, or CFD, a physics simulation of air and heat. Near the driver's head, the air is 23 degrees. At the middle door, it is 21.7. Airspeed changes even more. Near the driver it is 0.32 metres per second. At the rear seat, the air is almost still.
+So the answer depends on where we put the sensor. This also happens in buildings. In one office study, thermostats in different places differed by up to 2.4 degrees.
 
-So if we had only one sensor, the answer would depend on where we put it. One reading cannot describe the whole cabin.
+One sensor reads one place. But passengers are everywhere.
 
-## 03 The problem
-Target: 60 seconds
-
-So what problem do we need to solve?
-
-On the left is what we have: a few sensor readings and the air-conditioning settings. On the right is what we need: the temperature in every zone, and a warning when the estimate may be wrong.
-
-The planned users are bus operations staff. The map shows them which zone to check. They accept or reject each alert. The system does not act by itself.
-
-What counts as success? We must beat three simple methods: the nearest sensor, the average of the sensors, and the model without correction. One thing is still open: the largest error we can accept. I will come back to this at the end.
-
-We do not claim passenger comfort, energy savings, or automatic control.
-
-## 04 Four challenges
+## 03 Virtual sensing and objectives
 Target: 50 seconds
 
-This sounds simple, but four things make it hard.
+We could add more sensors. But every sensor costs money to install and maintain. And we cannot hang a sensor in the middle of the aisle.
 
-First, we have few sensors, and each one measures only one point. So we simulate the air, and every point gets a value.
+So we use a virtual sensor. It is a model that estimates the air at a place where there is no real sensor.
 
-Second, simulation is slow. One room case takes about two hours. So we train an AI model to draw a new map in seconds.
+We have three objectives. First, estimate temperature and airflow at any point in the cabin. Second, check how accurate this is, and whether it follows the physics. Third, build a framework that we can use for other spaces, and for control.
 
-Third, sensors have errors. A wrong reading can make the map worse. So we calibrate first.
+In this talk, I will show you what we have done for the first two, and our plan for the third.
 
-Fourth, passengers move, and their heat moves with them. So we need to simulate them in other positions.
-
-The blue boxes have results. The orange boxes still need proof. Let me take them one by one.
-
-## 05 Answer 1: a map of every zone
-Target: 60 seconds
-
-Answer one: simulate the air. We put one bus case into a web page. You choose a zone, click the map, and read the temperature and airspeed.
-
-Then we asked: can AI predict the whole cabin? We trained a model called PN on part of this case. It then predicted the full field, about 1.2 million points.
-
-These two points were new to the AI. At both, its temperature was within 0.2 degrees of the simulation. Airspeed was less reliable. At the rear seat, the AI was more than five times too high.
-
-There is a clear limit. This is the same weather and the same passengers. The AI has not predicted a new bus case. So, can AI map new cases, and do it fast?
-
-## 06 Answer 2: use AI
+## 04 Method 1: how it works
 Target: 65 seconds
 
-Answer two: use AI for new cases. To test this, we need many simulations. We have only one for the bus, so we used our second project, GreenX. It is a simulated hotel room.
+Here is the method, in four steps.
 
-We have 75 simulations of this empty room. We used 51 to train the AI, 12 to tune it, and 12 to test it.
+First, we simulate the air with computational fluid dynamics, or CFD. It solves the physics of air and heat. For one bus case, it gives us about 1.2 million points.
 
-Look at the time column. CFD needs about two hours. The AI model called GINO needs about five seconds. PN needs about half a second.
+Second, we hide parts of the cabin. We cut the cabin into blocks of about half a metre. The AI model learns from 70 percent of the blocks. The other blocks are hidden from it, and we use them to choose and to test the model.
 
-The price is accuracy. GINO is closer to CFD, and PN is faster. To be fair, a simpler method called interpolation is the most accurate here. But it needs about four gigabytes of stored data.
+Third, the model, called PN, fills in the whole cabin. We give it the air-conditioning conditions and a position. It gives back the temperature and the airflow at that position. The full map takes about 0.2 seconds.
 
-Please remember: we compared with simulation, not with a real room, and this is not a bus. So hours become seconds. But what if a sensor is wrong?
+Fourth, a few real sensors will correct the map. This step is planned. There are no sensors on the bus yet.
 
-## 07 Answer 3: calibrate first
+## 05 Method 2: key results
+Target: 80 seconds
+
+So, does it work? Let me show you two key results.
+
+The first is accuracy. We tested only on the hidden blocks, so these are places the model had never seen. A simple estimate, filling in from the nearest known points, is wrong by 3.3 degrees on average. Our model is wrong by 1.2 degrees. So the error is less than half. For airspeed, the result is similar: 0.11 against 0.28 metres per second.
+
+But 1.2 degrees is still large. It is about the same as the difference between the driver and the middle door. So we can see the general pattern, but we cannot trust small differences yet. The bright areas show where the error is large.
+
+The second result is physics. In the simulation, the air that enters and the air that leaves agree within 0.1 percent. For the AI model, we also tried to add a rule: air cannot appear or disappear. The rule worked for the physics, but the airspeed became much worse. So we kept the model without it. Finding a better balance is still open.
+
+## 06 Framework to apply
+Target: 55 seconds
+
+These steps are not only for this bus. We see them as a framework.
+
+For any closed space, we describe the space, simulate the air, train and test the model, and then place a few sensors. The steps stay the same. The model must be trained again for each new space.
+
+From here, we see two directions. The first is other spaces, for example train cabins, offices or classrooms. We have not tested these yet.
+
+The second is control. Today, an air conditioner reacts to the air near its own sensor. With a virtual sensor, it could react to the air near the passengers. For the bus, we start with advice: the system suggests, and staff decide. Automatic control comes later, and only after testing.
+
+## 07 Demo: the bus cabin
 Target: 60 seconds
 
-Answer three: calibrate first. In the same room, we corrected the PN map with one or two simulated sensor readings.
+Now let me show you the demo. This is the cabin. Blue is 18 degrees, and red is 28. You can see that the air is not the same from front to rear, or from floor to ceiling.
 
-With perfect readings, the average error becomes smaller, but by less than a tenth of a degree. Even then, two to five of the twelve test cases got worse.
+We put this into a web page. You can try it now: scan the code on the screen. Choose a zone, click the map, and read the temperature and the airspeed at that point. You can also switch between the simulation and the AI model, and see the error.
 
-Then we added a fixed error, called bias. The middle of the chart means no bias. As we move left or right, the bias grows. Above the zero line, the map improves. Below it, the map gets worse.
+Please remember what this is. It is one case: one weather condition and one group of passengers. All the results are stored, so nothing is calculated live. It shows that the method can draw a bus cabin. It does not show how well it works on a new trip.
 
-When the sensor is wrong by half a degree, the average benefit is gone, in all seven sensor layouts.
+## 08 From demo to study
+Target: 65 seconds
 
-So before a sensor corrects the map, we must remove its fixed error. We have not tested a real sensor yet. That is why this answer still needs proof.
+How can this demo become a real study? On a bus, people are heat sources, and they move. Our model has never seen that.
 
-## 08 Answer 4: passengers move
-Target: 50 seconds
+So the first step is two new simulations. In the first, six riders sit at the front. In the second, the same six riders are at the rear. Everything else stays the same. Then we know how much the riders change the map.
 
-The fourth challenge is still open: passengers move.
+After that, we see two possible topics. The first is sensor layout. If we have only a few sensors, where should we put them, to get the best map? The second is counting riders with Wi-Fi. If we know how many people are on board, the map may become better.
 
-This is the only arrangement we have studied. There is a driver, four people standing in the middle, and two seated at the rear. Every person gives off heat. So when people move, the temperature map may change too. None of our AI models has seen this.
+Sensor layout can start from the simulations we have. Rider counting is only an idea today, and it needs new data and privacy approval.
 
-We propose two new simulations. In simulation A, six riders are at the front. In simulation B, the same six riders are at the rear. Everything else stays the same. So if the temperature changes, we know the reason.
+## 09 Summary and questions
+Target: 45 seconds
 
-Today, I cannot tell you how large the difference is. That is exactly what we want to find out.
+Let me finish with three points.
 
-## 09 Next step
-Target: 75 seconds
+First, a virtual sensor can estimate the air where we have no real sensor. Second, on one bus case, it cuts the error to less than half of a simple estimate, but 1.2 degrees is not good enough yet. Third, the same steps can be used for other spaces and for control.
 
-So here is the plan. The web demo is done. Next come the two simulations.
-
-Then we ask one question: is the difference larger than sensor noise? Sensor noise is the small random change in a reading.
-
-If the answer is no, we stop and rethink. If the answer is yes, we go to a pilot with six sensors on one bus. Five feed the map. The sixth stays hidden from the model, to show us when the map is wrong.
-
-Today, I ask you for three things. First, please approve the two bus simulations. Second, help us agree the largest error we can accept. Third, tell us your view on putting all six sensors on one bus first, instead of spreading them over three buses.
-
-Let me go back to my first question. Can a few sensors tell us how warm it is where passengers sit? Possibly, once all four answers work together on a bus.
+I would like your advice on three things. Can we run the two new bus simulations? Which topic should come first: sensor layout or rider counting? And how accurate must the map be, in degrees, to be useful?
 
 Thank you. I am happy to take your questions.

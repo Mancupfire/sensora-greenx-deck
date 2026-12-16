@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sensora Bus × GreenX: AI-powered digital twins for bus cabins</title>
-<meta name="description" content="Supervisor briefing: can a few sensors tell us how warm it is where passengers sit?">
+<title>Sensora Bus: virtual sensing for bus cabins</title>
+<meta name="description" content="Supervisor briefing: virtual sensing of the air inside a bus cabin.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/fonts.css">
@@ -40,6 +40,7 @@
   <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.6 2.7-5.5 5.5-5.5s4.9 1.9 5.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.2c2.4-.2 4.3 1.4 4.8 4.6"/></symbol>
 </svg>
 
@@ -57,6 +58,8 @@
   <main class="viewport" id="viewport">
     <div class="stage" id="stage">
 
+
+
 <!-- ===================== 01 Cover ===================== -->
 <section class="slide cover" id="slide-01" data-title="Cover" data-steps="0">
   <img class="cover-bg" src="assets/img/cover.jpg" alt="VinUniversity title background">
@@ -67,20 +70,229 @@
   <div class="cover-text">
     <h1>AI-Powered Digital Twins for Bus Cabin Airflow and Thermal Monitoring</h1>
     <p class="presenter">Nguyen Tran Nhat Minh, VinUniversity</p>
-    <p class="lead-q">Can a few sensors tell us how warm it is where passengers sit?</p>
+    <p class="lead-q">How can we know the air where passengers are, without putting a sensor there?</p>
     <button class="start-btn" type="button" data-action="next">Start <svg class="ico"><use href="#i-arrow"/></svg></button>
   </div>
 </section>
 
-<!-- ===================== 02 The question ===================== -->
-<section class="slide" id="slide-02" data-title="The question" data-steps="3">
+<!-- ===================== 02 The problem ===================== -->
+<section class="slide" id="slide-02" data-title="The problem" data-steps="3">
   <div class="slide-head">
-    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>One bus, one steady case</p>
-    <ol class="tracker" aria-label="Story"><li aria-current="step">Question</li><li>Problem</li><li>Challenges</li><li>Answers</li><li>Next step</li></ol>
+    <p class="status is-amber"><svg class="ico"><use href="#i-alert"/></svg>The problem</p>
+    <ol class="tracker" aria-label="Story"><li aria-current="step">Problem</li><li>Method</li><li>Framework</li><li>Demo</li><li>Next</li></ol>
   </div>
-  <h2 class="headline">Can a few sensors tell us how warm it is where passengers sit?</h2>
-  <p class="summary">Inside one bus, air temperature and airspeed change from place to place.</p>
+  <h2 class="headline">One sensor reads one place. Passengers are everywhere.</h2>
+  <p class="summary">Inside one bus, the air changes from place to place.</p>
   <div class="content g-02">
+    <figure class="map-frame">
+      <img src="assets/img/bus-map-cfd.png" width="1600" height="492" alt="Simulated air temperature map of the bus cabin at 1.10 m height, seen from above, front of the bus on the left">
+      <figcaption class="caption">Air temperature at 1.10 m height, seen from above. Front of the bus on the left. One simulated case: 35 °C outside, a driver and six passengers.</figcaption>
+    </figure>
+    <div class="points4" data-step="1">
+      <ol class="cards4">
+        <li class="pt" data-hl="2"><b>Driver's head</b><span class="v">23.0 °C</span><span class="s">0.32 m/s</span></li>
+        <li class="pt"><b>Front aisle</b><span class="v">22.8 °C</span><span class="s">0.30 m/s</span></li>
+        <li class="pt" data-hl="2"><b>Middle door</b><span class="v">21.7 °C</span><span class="s">0.19 m/s</span></li>
+        <li class="pt"><b>Rear seat</b><span class="v">22.5 °C</span><span class="s">0.02 m/s</span></li>
+      </ol>
+      <div class="diff" data-step="2"><span class="diff-line"></span><p><b>1.3 °C difference</b></p></div>
+    </div>
+    <p class="also" data-step="2" style="--d:1">The same happens in buildings: up to 2.4 °C between thermostat positions in one office study.</p>
+  </div>
+  <div class="closing" data-step="3">
+    <p class="takeaway">The answer depends on where we put the sensor.</p>
+    <p class="nextq">How can we know the air everywhere? <svg class="ico"><use href="#i-arrow"/></svg></p>
+  </div>
+  <p class="source">Sensora bus simulation. Office study: Kim and Yoon (2023), Energy and Buildings 301, 113695.</p>
+</section>
+
+<!-- ===================== 03 Virtual sensing and objectives ===================== -->
+<section class="slide" id="slide-03" data-title="Virtual sensing and objectives" data-steps="2">
+  <div class="slide-head">
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Need and objectives</p>
+    <ol class="tracker" aria-label="Story"><li aria-current="step">Problem</li><li>Method</li><li>Framework</li><li>Demo</li><li>Next</li></ol>
+  </div>
+  <h2 class="headline">A virtual sensor estimates the air where we have no sensor</h2>
+  <p class="summary">Real sensors cost money to install and maintain, and some places cannot hold one.</p>
+  <div class="content g-03">
+    <figure class="vs-draw">
+      <svg viewBox="0 0 780 420" role="img" aria-label="Bus seen from above. One real sensor near the ceiling vent, many virtual points across the cabin.">
+        <rect x="40" y="70" width="700" height="250" rx="40" fill="#fff" stroke="#0B1F3A" stroke-width="3"/>
+        <rect x="140" y="183" width="520" height="24" rx="6" fill="#E3ECF5" stroke="#2B5C8A" stroke-width="2" stroke-dasharray="10 6"/>
+        <text x="400" y="240" text-anchor="middle" font-size="20" fill="#4A5B70" font-family="Be Vietnam Pro">Ceiling vent</text>
+        <g fill="none" stroke="#0F766E" stroke-width="3" stroke-opacity=".6">
+          <circle cx="120" cy="120" r="10"/><circle cx="220" cy="120" r="10"/><circle cx="320" cy="120" r="10"/><circle cx="420" cy="120" r="10"/><circle cx="520" cy="120" r="10"/><circle cx="620" cy="120" r="10"/><circle cx="700" cy="160" r="10"/>
+          <circle cx="90" cy="195" r="10"/><circle cx="700" cy="230" r="10"/>
+          <circle cx="120" cy="270" r="10"/><circle cx="220" cy="270" r="10"/><circle cx="320" cy="270" r="10"/><circle cx="420" cy="270" r="10"/><circle cx="520" cy="270" r="10"/><circle cx="620" cy="270" r="10"/>
+        </g>
+        <circle cx="300" cy="195" r="15" fill="#0B1F3A"/>
+        <path d="M300 180V40" stroke="#0B1F3A" stroke-width="2"/>
+        <text x="312" y="34" font-size="26" font-weight="700" fill="#0B1F3A" font-family="Be Vietnam Pro">Real sensor: one point</text>
+        <circle cx="520" cy="270" r="17" fill="#D5ECE8" stroke="#0F766E" stroke-width="4"/>
+        <path d="M520 287V362" stroke="#0F766E" stroke-width="2"/>
+        <text x="532" y="384" font-size="26" font-weight="700" fill="#0F766E" font-family="Be Vietnam Pro" text-anchor="middle">Virtual sensor: any point</text>
+        <text x="40" y="412" font-size="20" fill="#4A5B70" font-family="Be Vietnam Pro">Front</text>
+        <text x="740" y="412" font-size="20" fill="#4A5B70" font-family="Be Vietnam Pro" text-anchor="end">Rear</text>
+      </svg>
+      <figcaption class="caption">Bus seen from above. Drawing, not a result.</figcaption>
+    </figure>
+    <div class="objectives">
+      <h3>Objectives</h3>
+      <ol>
+        <li data-step="1">Estimate temperature and airflow at any point in the cabin.</li>
+        <li data-step="1" style="--d:1">Check the accuracy and the physics.</li>
+        <li data-step="1" style="--d:2">Build a framework for other spaces and for control.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="closing" data-step="2">
+    <p class="takeaway">A model fills in what the sensors cannot see.</p>
+    <p class="nextq">How does it work? <svg class="ico"><use href="#i-arrow"/></svg></p>
+  </div>
+  <p class="source">Drawing: schematic. Sensora bus project.</p>
+</section>
+
+<!-- ===================== 04 Method 1 of 2 ===================== -->
+<section class="slide" id="slide-04" data-title="Method 1 of 2: how it works" data-steps="4">
+  <div class="slide-head">
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Method</p>
+    <ol class="tracker" aria-label="Story"><li>Problem</li><li aria-current="step">Method 1/2</li><li>Framework</li><li>Demo</li><li>Next</li></ol>
+  </div>
+  <h2 class="headline">Simulate the air, hide parts of it, and let AI fill them in</h2>
+  <p class="summary">Four steps, from a physics simulation to a map that sensors can correct.</p>
+  <div class="content g-04">
+    <div class="step">
+      <figure class="dark"><img src="assets/img/bus-map-cfd.png" alt="CFD temperature map of the bus cabin, seen from above"></figure>
+      <h3><i>1</i>Simulate</h3>
+      <p>CFD solves the physics of air and heat. One bus case, about 1.2 million points.</p>
+    </div>
+    <svg class="ico step-arrow" data-step="1" aria-hidden="true"><use href="#i-arrow"/></svg>
+    <div class="step" data-step="1">
+      <figure class="dark"><img src="assets/img/bus-map-blocks.png" alt="The same map with hidden blocks marked by stripes"></figure>
+      <h3><i>2</i>Hide and learn</h3>
+      <p>The AI learns from 70% of the cabin blocks. 15% choose the model, 15% test it.</p>
+      <p class="legend"><span class="sw sw-blue"></span>blue stripes: used to choose <span class="sw sw-orange"></span>orange stripes: used to test</p>
+    </div>
+    <svg class="ico step-arrow" data-step="2" aria-hidden="true"><use href="#i-arrow"/></svg>
+    <div class="step" data-step="2">
+      <figure class="dark"><img src="assets/img/bus-map-ai.png" alt="Temperature map of the bus cabin filled in by the AI model"></figure>
+      <h3><i>3</i>Fill in</h3>
+      <p>In: air-conditioning conditions and a position. Out: temperature, airflow and pressure. Full map in 0.2 s.</p>
+    </div>
+    <svg class="ico step-arrow" data-step="3" aria-hidden="true"><use href="#i-arrow"/></svg>
+    <div class="step" data-step="3">
+      <figure class="dark"><img src="assets/img/sensor-positions.png" alt="Bus drawing with four proposed sensor locations"></figure>
+      <h3><i>4</i>Correct</h3>
+      <p>A few real sensors will correct the map.</p>
+      <p class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>Planned: no sensors on the bus yet</p>
+    </div>
+  </div>
+  <div class="closing" data-step="4">
+    <p class="takeaway">The model is tested only on places it never saw.</p>
+    <p class="nextq">Does it work? <svg class="ico"><use href="#i-arrow"/></svg></p>
+  </div>
+  <p class="source">Sensora bus model PN-DeepONet. Blocks of about 0.5 m with a 5 cm buffer. Time on one RTX 5090. CFD: computational fluid dynamics.</p>
+</section>
+
+<!-- ===================== 05 Method 2 of 2 ===================== -->
+<section class="slide" id="slide-05" data-title="Method 2 of 2: key results" data-steps="3">
+  <div class="slide-head">
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Key results: hidden blocks of one bus case</p>
+    <ol class="tracker" aria-label="Story"><li>Problem</li><li aria-current="step">Method 2/2</li><li>Framework</li><li>Demo</li><li>Next</li></ol>
+  </div>
+  <h2 class="headline">AI cuts the error to less than half of a simple estimate</h2>
+  <p class="summary">Tested only on hidden blocks: places the model never saw.</p>
+  <div class="content g-05">
+    <div class="acc">
+      <h3>1 Accuracy <small>average temperature error (MAE), lower is better</small></h3>
+      <ul class="bars" id="bars-05">
+        <li><span class="bl">One average value for the whole cabin</span><span class="bt"><i style="--v:3.64"></i></span><b>3.64 °C</b></li>
+        <li><span class="bl">Fill in from the nearest known points</span><span class="bt"><i style="--v:3.25"></i></span><b>3.25 °C</b></li>
+        <li class="is-ai"><span class="bl">Our AI model</span><span class="bt"><i style="--v:1.24"></i></span><b>1.24 °C</b></li>
+      </ul>
+      <p class="air">Airspeed error: 0.11 m/s, against 0.28 m/s for the nearest points.</p>
+      <figure class="err" data-step="1">
+        <img src="assets/img/bus-map-error.png" alt="Map of the temperature error of the AI model at 1.10 m height; brighter means a larger error">
+        <figcaption class="caption">Temperature error of the AI model at 1.10 m height. Brighter means larger.</figcaption>
+      </figure>
+    </div>
+    <div class="phys">
+      <h3>2 Physics</h3>
+      <ul class="ph">
+        <li data-step="2"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Simulation:</b> air in and air out agree within&nbsp;0.1%.</span></li>
+        <li data-step="2" style="--d:1"><svg class="ico c-amber"><use href="#i-alert"/></svg><span><b>AI model:</b> adding a rule that air cannot appear or disappear improved the physics, but the airspeed error grew from 0.11 to 0.43&nbsp;m/s. We kept the model without the rule.</span></li>
+      </ul>
+      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> 1.2 °C is still large: about the same as the difference between the driver and the middle door. One case only. The simulation itself is not yet checked against measurements.</span></p>
+    </div>
+  </div>
+  <div class="closing" data-step="3">
+    <p class="takeaway">Good for the general pattern, not yet for small differences.</p>
+    <p class="nextq">Where can we use it? <svg class="ico"><use href="#i-arrow"/></svg></p>
+  </div>
+  <p class="source">Sensora bus model, spatial test: 156,444 air points in hidden blocks, scored once. Average over points, not over volume.</p>
+</section>
+
+<!-- ===================== 06 Framework ===================== -->
+<section class="slide" id="slide-06" data-title="Framework to apply" data-steps="3">
+  <div class="slide-head">
+    <p class="status is-teal"><svg class="ico"><use href="#i-propose"/></svg>Framework</p>
+    <ol class="tracker" aria-label="Story"><li>Problem</li><li>Method</li><li aria-current="step">Framework</li><li>Demo</li><li>Next</li></ol>
+  </div>
+  <h2 class="headline">The same steps can serve other spaces and control</h2>
+  <p class="summary">Four steps make a virtual sensor. It can then go in two directions.</p>
+  <div class="content g-06">
+    <div class="fw">
+      <svg class="fw-arrows" viewBox="0 0 1524 450" aria-hidden="true">
+        <defs><marker id="fw-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5B70"/></marker></defs>
+        <g data-step="1" stroke="#4A5B70" stroke-width="3" fill="none">
+          <path d="M166 225H196" marker-end="url(#fw-ah)"/><path d="M370 225H400" marker-end="url(#fw-ah)"/><path d="M574 225H604" marker-end="url(#fw-ah)"/><path d="M778 225H808" marker-end="url(#fw-ah)"/>
+        </g>
+        <g data-step="2" stroke="#0F766E" stroke-width="3" fill="none">
+          <path d="M982 225H1008V82H1036" marker-end="url(#fw-ah)"/><path d="M1008 225V318H1036" marker-end="url(#fw-ah)"/>
+        </g>
+      </svg>
+      <div class="fw-step" data-step="1" style="left:0"><b>1</b><span>Describe the space</span></div>
+      <div class="fw-step" data-step="1" style="--d:1;left:204px"><b>2</b><span>Simulate the air</span></div>
+      <div class="fw-step" data-step="1" style="--d:2;left:408px"><b>3</b><span>Train and test the model</span></div>
+      <div class="fw-step" data-step="1" style="--d:3;left:612px"><b>4</b><span>Place and calibrate sensors</span></div>
+      <div class="fw-step fw-out" data-step="1" style="--d:4;left:816px"><svg class="ico" aria-hidden="true"><use href="#i-result"/></svg><span>Virtual sensor</span></div>
+      <div class="fw-branch" data-step="2" style="top:0;height:178px">
+        <h4>1 Other spaces</h4>
+        <p class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>Bus cabin: first demo</p>
+        <p class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>Train cabins, offices, classrooms: possible, not tested</p>
+      </div>
+      <div class="fw-branch" data-step="2" style="--d:1;top:200px;height:250px">
+        <h4>2 Control</h4>
+        <div class="loop-wrap">
+          <ol class="loop">
+            <li>Virtual sensor</li><li>Temperature near passengers</li><li>Advice</li><li>Staff decide</li>
+          </ol>
+          <svg class="loop-arrows" viewBox="0 0 440 130" aria-hidden="true">
+            <defs><marker id="lp-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+            <g stroke="#0F766E" stroke-width="3" fill="none"><path d="M206 27H232" marker-end="url(#lp-ah)"/><path d="M340 58V71" marker-end="url(#lp-ah)"/><path d="M234 103H208" marker-end="url(#lp-ah)"/><path d="M100 72V59" marker-end="url(#lp-ah)"/></g>
+          </svg>
+        </div>
+        <p class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>Proposed. Automatic control comes later, after testing.</p>
+      </div>
+    </div>
+    <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> The steps stay the same. The model must be trained and tested again for each space.</span></p>
+  </div>
+  <div class="closing" data-step="3">
+    <p class="takeaway">One framework, two directions.</p>
+    <p class="nextq">What does it look like on a bus? <svg class="ico"><use href="#i-arrow"/></svg></p>
+  </div>
+  <p class="source">Sensora bus project. Other spaces and control are proposals.</p>
+</section>
+
+<!-- ===================== 07 Demo: the bus cabin ===================== -->
+<section class="slide" id="slide-07" data-title="Demo: the bus cabin" data-steps="2">
+  <div class="slide-head">
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Demo: one bus, one steady case</p>
+    <ol class="tracker" aria-label="Story"><li>Problem</li><li>Method</li><li>Framework</li><li aria-current="step">Demo</li><li>Next</li></ol>
+  </div>
+  <h2 class="headline">Explore the air at any point of the cabin</h2>
+  <p class="summary">One bus with a driver and six passengers, on a hot day.</p>
+  <div class="content g-07">
     <div class="media">
       <div class="video-box">
         <video id="video-cabin" muted loop playsinline preload="auto" poster="assets/video/cabin-tour-poster.jpg" data-src="assets/video/cabin-tour.mp4" aria-label="Bus cabin animation: air temperature and airspeed inside one bus"></video>
@@ -96,394 +308,126 @@
       <p class="caption">How to read: colour shows air temperature, from 18 °C (blue) to 28 °C (red), or airspeed. Grey shapes are people and seats.</p>
     </div>
     <div class="side">
-      <div class="case">
-        <h3>The case we study</h3>
-        <p>One bus with a driver and six passengers.</p>
-        <p>35 °C outside, 18 °C air from the vents.</p>
+      <div class="try" data-step="1">
+        <h3>Try it</h3>
+        <ol>
+          <li>Choose a zone.</li>
+          <li>Click the map.</li>
+          <li>Read temperature and airspeed.</li>
+        </ol>
       </div>
-      <table class="data t-02">
-        <thead><tr><th>Point in the cabin</th><th class="num">Temperature</th><th class="num">Airspeed</th></tr></thead>
-        <tbody>
-          <tr data-step="1" style="--d:0" data-hl="2"><th>Driver's head</th><td class="num">23.0 °C</td><td class="num">0.32 m/s</td></tr>
-          <tr data-step="1" style="--d:1"><th>Front aisle</th><td class="num">22.8 °C</td><td class="num">0.30 m/s</td></tr>
-          <tr data-step="1" style="--d:2" data-hl="2"><th>Middle door</th><td class="num">21.7 °C</td><td class="num">0.19 m/s</td></tr>
-          <tr data-step="1" style="--d:3"><th>Rear seat</th><td class="num">22.5 °C</td><td class="num">0.02 m/s</td></tr>
-        </tbody>
-      </table>
-      <p class="note">Table values: CFD (computational fluid dynamics), a physics simulation of air and heat. Not measured.</p>
-      <p class="example" data-step="2"><svg class="ico"><use href="#i-arrow"/></svg><span><b>Example:</b> A sensor at the middle door would read 1.3 °C lower than the air near the driver's head.</span></p>
-      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> Stored results only: no live sensors, live AI or HVAC control.</span></p>
+      <div class="qr-row" data-step="1" style="--d:1">
+        <a class="demo-qr" href="https://mancupfire.github.io/sensora-bus-digital-twin/#overview" target="_blank" rel="noopener" aria-label="Open the live Sensora Bus web demo in a new tab">
+          <img src="assets/img/qr-web-demo.svg" width="240" height="240" alt="QR code that opens the live Sensora Bus web demo">
+        </a>
+        <div>
+          <p class="scan">Scan with your phone, or:</p>
+          <a class="demo-link" href="https://mancupfire.github.io/sensora-bus-digital-twin/#overview" target="_blank" rel="noopener"><svg class="ico"><use href="#i-open"/></svg>Open the live demo</a>
+        </div>
+      </div>
+      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> One weather condition, one group of passengers. Stored results, nothing is calculated live.</span></p>
     </div>
   </div>
-  <div class="closing" data-step="3">
-    <p class="takeaway">One reading cannot describe the whole cabin.</p>
-    <p class="nextq">What problem do we need to solve? <svg class="ico"><use href="#i-arrow"/></svg></p>
+  <div class="closing wide-take" data-step="2">
+    <p class="takeaway">The method can draw a bus cabin. A new trip is not tested yet.</p>
+    <p class="nextq">How does it become a study? <svg class="ico"><use href="#i-arrow"/></svg></p>
   </div>
-  <p class="source">Bus animation and CFD case, Sensora project.</p>
+  <p class="source">Sensora web demo with stored bus model results.</p>
 </section>
 
-<!-- ===================== 03 The problem ===================== -->
-<section class="slide" id="slide-03" data-title="The problem" data-steps="3">
+<!-- ===================== 08 From demo to study ===================== -->
+<section class="slide" id="slide-08" data-title="From demo to study" data-steps="4">
   <div class="slide-head">
-    <p class="status is-teal"><svg class="ico"><use href="#i-propose"/></svg>Target: not yet achieved on a bus</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li aria-current="step">Problem</li><li>Challenges</li><li>Answers</li><li>Next step</li></ol>
+    <p class="status is-teal"><svg class="ico"><use href="#i-propose"/></svg>Proposed: nothing done yet</p>
+    <ol class="tracker" aria-label="Story"><li>Problem</li><li>Method</li><li>Framework</li><li>Demo</li><li aria-current="step">Next</li></ol>
   </div>
-  <h2 class="headline">The problem: estimate every zone from only a few readings</h2>
-  <p class="summary">We want the temperature in every part of the cabin, but we plan to install only a few sensors.</p>
-  <div class="content g-03">
-    <div class="cabins">
-      <div class="cabin-col" data-step="1">
-        <h3>We have: a few sensors and the AC settings</h3>
-        <svg viewBox="0 0 640 200" role="img" aria-label="Top view of the cabin. Sensors in the middle and driver zones. Rear and front are unknown.">
-          <rect x="4" y="8" width="632" height="150" rx="28" fill="#fff" stroke="#0B1F3A" stroke-width="3"/>
-          <path d="M162 8v150M320 8v150M478 8v150" stroke="#D6DEE7" stroke-width="3" stroke-dasharray="8 7"/>
-          <text x="83" y="102" text-anchor="middle" font-size="56" font-weight="700" fill="#4A5B70" font-family="Bricolage Grotesque">?</text>
-          <text x="399" y="102" text-anchor="middle" font-size="56" font-weight="700" fill="#4A5B70" font-family="Bricolage Grotesque">?</text>
-          <g><circle cx="241" cy="72" r="17" fill="#0B1F3A"/><circle cx="241" cy="72" r="7" fill="#fff"/><text x="241" y="126" text-anchor="middle" font-size="20" fill="#4A5B70" font-family="Be Vietnam Pro">sensor</text></g>
-          <g><circle cx="557" cy="72" r="17" fill="#0B1F3A"/><circle cx="557" cy="72" r="7" fill="#fff"/><text x="557" y="126" text-anchor="middle" font-size="20" fill="#4A5B70" font-family="Be Vietnam Pro">sensor</text></g>
-          <g font-size="22" font-weight="600" fill="#0B1F3A" text-anchor="middle" font-family="Be Vietnam Pro"><text x="83" y="190">Rear</text><text x="241" y="190">Middle</text><text x="399" y="190">Front</text><text x="557" y="190">Driver</text></g>
-        </svg>
-      </div>
-      <div class="arrow-est" data-step="2"><svg viewBox="0 0 120 34"><path d="M4 17h104M94 5l14 12-14 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>estimate</div>
-      <div class="cabin-col" data-step="2">
-        <h3>We need: every zone, and a warning when unsure</h3>
-        <svg viewBox="0 0 640 200" class="zones" role="img" aria-label="Top view of the cabin with every zone filled. No numbers: this is the target, not a result.">
-          <rect class="zone-fill" style="--d:0" x="6" y="10" width="156" height="146" rx="26"/>
-          <rect class="zone-fill" style="--d:1" x="162" y="10" width="158" height="146"/>
-          <rect class="zone-fill" style="--d:2" x="320" y="10" width="158" height="146"/>
-          <rect class="zone-fill" style="--d:3" x="478" y="10" width="156" height="146" rx="26"/>
-          <rect x="4" y="8" width="632" height="150" rx="28" fill="none" stroke="#0B1F3A" stroke-width="3"/>
-          <path d="M162 8v150M320 8v150M478 8v150" stroke="#0F766E" stroke-width="2" stroke-opacity=".5"/>
-          <g font-size="40" font-weight="800" fill="#0F766E" text-anchor="middle" font-family="Bricolage Grotesque">
-            <text class="zone-deg" style="--d:0" x="83" y="97">°C</text><text class="zone-deg" style="--d:1" x="241" y="97">°C</text><text class="zone-deg" style="--d:2" x="399" y="97">°C</text><text class="zone-deg" style="--d:3" x="557" y="97">°C</text>
-          </g>
-          <g font-size="22" font-weight="600" fill="#0B1F3A" text-anchor="middle" font-family="Be Vietnam Pro"><text x="83" y="190">Rear</text><text x="241" y="190">Middle</text><text x="399" y="190">Front</text><text x="557" y="190">Driver</text></g>
-        </svg>
+  <h2 class="headline">Two topics could turn the bus demo into a study</h2>
+  <p class="summary">The demo is one case. A study needs a clear question, data and more simulations.</p>
+  <div class="content g-08">
+    <div class="top">
+      <figure class="vid-small">
+        <div class="video-box">
+          <video id="video-heat" muted loop playsinline preload="auto" poster="assets/video/heat-sources-poster.jpg" data-src="assets/video/heat-sources.mp4" aria-label="Bus animation: the driver and six riders as heat sources"></video>
+          <img class="print-poster" src="assets/video/heat-sources-poster.jpg" alt="">
+          <button class="play-btn" type="button" hidden><svg class="ico"><use href="#i-play"/></svg>Play video</button>
+        </div>
+        <figcaption class="caption">People are heat sources, and they move. The model has never seen this.</figcaption>
+      </figure>
+      <div class="first-step" data-step="1">
+        <div class="fs-text">
+          <p class="k"><svg class="ico"><use href="#i-propose"/></svg>First step for both</p>
+          <p class="fs-main"><b>Two new simulations:</b> six riders at the front, then the same six at the rear.</p>
+        </div>
+        <div class="riders" id="riders-08">
+          <div class="switch" role="group" aria-label="Simulation">
+            <button type="button" data-sim="a" aria-pressed="true">A: at the front</button>
+            <button type="button" data-sim="b" aria-pressed="false">B: at the rear</button>
+          </div>
+          <svg class="riders-svg" viewBox="0 0 820 230" role="img" aria-label="Top view of the cabin with zones driver, front, middle and rear, one driver and six riders">
+            <rect x="6" y="6" width="808" height="176" rx="34" fill="#F1F5F8" stroke="#0B1F3A" stroke-width="3"/>
+            <path d="M210 6v176M410 6v176M610 6v176" stroke="#B8C5D3" stroke-width="3" stroke-dasharray="8 7"/>
+            <g font-size="26" font-weight="600" fill="#0B1F3A" text-anchor="middle" font-family="Be Vietnam Pro"><text x="108" y="220">Driver</text><text x="310" y="220">Front</text><text x="510" y="220">Middle</text><text x="712" y="220">Rear</text></g>
+            <g transform="translate(90 94)"><circle r="24" fill="#0B1F3A"/><circle r="10" fill="#4A5B70"/><path d="M-34 -20v40" stroke="#0B1F3A" stroke-width="6" stroke-linecap="round"/></g>
+            <g class="rider-set">
+              <g class="rider" style="--d:0"><g transform="translate(250 62)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
+              <g class="rider" style="--d:1"><g transform="translate(310 62)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
+              <g class="rider" style="--d:2"><g transform="translate(370 62)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
+              <g class="rider" style="--d:3"><g transform="translate(250 126)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
+              <g class="rider" style="--d:4"><g transform="translate(310 126)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
+              <g class="rider" style="--d:5"><g transform="translate(370 126)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
+            </g>
+          </svg>
+          <p class="illus"><svg class="ico"><use href="#i-alert"/></svg>Illustration. No result yet.</p>
+        </div>
       </div>
     </div>
-    <div class="cols3" data-step="3">
-      <div><h3>Who will use it?</h3><p>Bus operations staff. The map shows them which zone to check. Staff accept or reject each alert. The system does not act by itself.</p></div>
-      <div><h3>What counts as success?</h3><p>Beat three simple methods: nearest sensor, average of sensors, and the model without correction. Test on trips the model has never seen.</p></div>
-      <div><h3>What we do not claim</h3><p>Passenger comfort, energy savings, or automatic control of the air conditioning.</p></div>
-    </div>
-    <p class="open-point" data-step="3" style="--d:1"><svg class="ico"><use href="#i-alert"/></svg><span><b>Open point.</b> To agree today: the largest error, in °C</span></p>
-  </div>
-  <div class="closing" data-step="3">
-    <p class="takeaway">A few readings in, the temperature of every zone out.</p>
-    <p class="nextq">Why is this hard? <svg class="ico"><use href="#i-arrow"/></svg></p>
-  </div>
-  <p class="source">Pilot plan, Sensora project. Sensor positions in the drawing are examples.</p>
-</section>
-
-<!-- ===================== 04 Four challenges ===================== -->
-<section class="slide" id="slide-04" data-title="Four challenges" data-steps="4">
-  <div class="slide-head">
-    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Plan and current status</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li>Problem</li><li aria-current="step">Challenges</li><li>Answers</li><li>Next step</li></ol>
-  </div>
-  <h2 class="headline">Four challenges make this hard, and each needs an answer</h2>
-  <p class="summary">Answers 1 and 2 have results. Answers 3 and 4 still need proof.</p>
-  <div class="content">
-    <table class="data t-04">
-      <colgroup><col class="c-n"><col><col><col class="c-st"></colgroup>
-      <thead><tr><th>#</th><th>The challenge</th><th>Our answer</th><th>Where we are</th></tr></thead>
+    <table class="data t-08" data-step="3">
+      <colgroup><col class="c-lab"><col><col></colgroup>
+      <thead><tr><th><span class="sr-only">Topic</span></th><th>A. Sensor layout optimisation</th><th>B. Rider counting with Wi-Fi</th></tr></thead>
       <tbody>
-        <tr class="row-link" data-step="1" data-goto="05" tabindex="0" aria-label="Open answer 1">
-          <td class="n">1</td>
-          <td><b>Few sensors.</b> A sensor measures one point. The rest of the cabin stays unknown.</td>
-          <td><b>Simulate the air.</b> Physics gives a temperature and an airspeed at every point.</td>
-          <td><span class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>Done for one bus case</span><span class="goto">Answer 1 <svg class="ico"><use href="#i-arrow"/></svg></span></td>
-        </tr>
-        <tr class="row-link" data-step="2" data-goto="06" tabindex="0" aria-label="Open answer 2">
-          <td class="n">2</td>
-          <td><b>Slow simulation.</b> One simulation takes about 2 hours*. That is too slow for live use.</td>
-          <td><b>Train an AI model.</b> It learns from past simulations, then draws a new map in seconds.</td>
-          <td><span class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>Tried on one bus case, tested in one room</span><span class="goto">Answer 2 <svg class="ico"><use href="#i-arrow"/></svg></span></td>
-        </tr>
-        <tr class="row-link" data-step="3" data-goto="07" tabindex="0" aria-label="Open answer 3">
-          <td class="n">3</td>
-          <td><b>Sensor error.</b> A sensor that is 0.5 °C off can make the map worse, not better.</td>
-          <td><b>Calibrate first.</b> Compare sensors side by side and remove their errors before use.</td>
-          <td><span class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>Tested with simulated readings only</span><span class="goto">Answer 3 <svg class="ico"><use href="#i-arrow"/></svg></span></td>
-        </tr>
-        <tr class="row-link" data-step="4" data-goto="08" tabindex="0" aria-label="Open answer 4">
-          <td class="n">4</td>
-          <td><b>Moving passengers.</b> People give off heat. When they move, warm areas may move too.</td>
-          <td><b>Simulate other positions.</b> Compare riders at the front with riders at the rear.</td>
-          <td><span class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>Not done: decision today</span><span class="goto">Answer 4 <svg class="ico"><use href="#i-arrow"/></svg></span></td>
-        </tr>
+        <tr><th>Question</th><td>Where should a few sensors go to get the best map?</td><td>How many riders are on board, and does this improve the map?</td></tr>
+        <tr><th>What we have</th><td>One full simulated cabin, four possible positions in the demo</td><td><span class="have-none"><svg class="ico"><use href="#i-alert"/></svg>An idea. No data yet.</span></td></tr>
+        <tr><th>What we need</th><td>More bus simulations, real mounting positions</td><td>Wi-Fi data, true rider counts, privacy approval</td></tr>
       </tbody>
     </table>
-    <p class="note" style="margin-top:12px">*Room case on 40 cores, project team estimate. Bus run time is not confirmed.</p>
   </div>
   <div class="closing" data-step="4">
-    <p class="takeaway">The next four slides take these answers one by one.</p>
-    <p class="nextq">What works today? <svg class="ico"><use href="#i-arrow"/></svg></p>
+    <p class="takeaway">Both start with the same two simulations.</p>
+    <p class="nextq">What do we need from you? <svg class="ico"><use href="#i-arrow"/></svg></p>
   </div>
+  <p class="source">Both topics are proposals.</p>
 </section>
 
-<!-- ===================== 05 Answer 1 ===================== -->
-<section class="slide" id="slide-05" data-title="Answer 1: a map of every zone" data-steps="3">
+<!-- ===================== 09 Summary and questions ===================== -->
+<section class="slide" id="slide-09" data-title="Summary and questions" data-steps="3">
   <div class="slide-head">
-    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Demonstrated: stored results of one bus case</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li>Problem</li><li>Challenges</li><li aria-current="step">Answer 1/4</li><li>Next step</li></ol>
+    <p class="status is-teal"><svg class="ico"><use href="#i-propose"/></svg>Summary</p>
+    <ol class="tracker" aria-label="Story"><li>Problem</li><li>Method</li><li>Framework</li><li>Demo</li><li aria-current="step">Next</li></ol>
   </div>
-  <h2 class="headline">Answer 1: a map of every zone, from simulation and from AI</h2>
-  <p class="summary">We simulated one bus case. AI learned from part of it, then predicted the whole cabin.</p>
-  <div class="content g-05">
-    <div class="media">
-      <figure class="shot">
-        <img src="assets/img/web-demo.png" alt="Screenshot of the Sensora web demo: a bus cabin coloured by temperature, with zone buttons and a value panel">
-        <span class="marker" data-step="1" style="left:97.2%;top:44.8%;--d:0">1</span>
-        <span class="marker" data-step="1" style="left:48.6%;top:45.5%;--d:2">2</span>
-        <span class="marker" data-step="1" style="left:96.2%;top:77.5%;--d:4">3</span>
-      </figure>
-      <p class="caption">Web demo: 1 choose a zone, 2 click, 3 read the value.</p>
-      <p class="limit" data-step="3" style="--d:1;margin-top:18px"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> this is the same case. AI has not predicted a new one.</span></p>
-    </div>
-    <div class="side">
-      <div class="ai-intro" data-step="2">
-        <h3>Can AI predict the whole cabin?</h3>
-        <p>An AI model called PN learned from part of this bus case.</p>
-        <p>It then predicted the full field: all 1.2 million points of the cabin.</p>
-      </div>
-      <table class="data t-05" data-step="2" style="--d:1" id="t-05">
-        <thead>
-          <tr class="grp-head"><th rowspan="2">Point in the cabin</th><th colspan="2" class="num">Temperature, °C</th><th colspan="2" class="num">Airspeed, m/s</th>
-            <th rowspan="2" class="viz-col"><div class="switch" role="group" aria-label="Chart shows">
-              <button type="button" data-viz="t" aria-pressed="true">Temperature</button><button type="button" data-viz="v" aria-pressed="false">Airspeed</button></div></th></tr>
-          <tr><th class="num">CFD</th><th class="num">AI</th><th class="num">CFD</th><th class="num">AI</th></tr>
-        </thead>
-        <tbody>
-          <tr class="is-new"><th>Front aisle<span class="tag">new to AI</span></th><td class="num">22.78</td><td class="num">22.62</td><td class="num">0.30</td><td class="num">0.26</td><td class="viz"></td></tr>
-          <tr class="is-new"><th>Rear seat<span class="tag">new to AI</span></th><td class="num">22.49</td><td class="num">22.36</td><td class="num">0.02</td><td class="num"><span class="warn" data-warn><svg class="ico"><use href="#i-alert"/></svg>0.14</span></td><td class="viz"></td></tr>
-          <tr><th>Driver's head<span class="tag">used in training</span></th><td class="num">22.99</td><td class="num">23.02</td><td class="num">0.32</td><td class="num">0.37</td><td class="viz"></td></tr>
-          <tr><th>Middle door<span class="tag">used in training</span></th><td class="num">21.68</td><td class="num">21.55</td><td class="num">0.19</td><td class="num">0.17</td><td class="viz"></td></tr>
-        </tbody>
-        <tfoot><tr><td colspan="5"></td><td class="viz-axis"></td></tr></tfoot>
-      </table>
-      <div class="findings" data-step="3">
-        <p><b>Temperature:</b> AI is within 0.2 °C of CFD at these four points.</p>
-        <p><b>Airspeed:</b> less reliable. At the rear seat, AI is over five times too high.</p>
-      </div>
-    </div>
-  </div>
-  <div class="closing" data-step="3">
-    <p class="takeaway">AI can redraw this one bus case.</p>
-    <p class="nextq">Can AI map new cases, fast? <svg class="ico"><use href="#i-arrow"/></svg></p>
-  </div>
-  <p class="source">Sensora web demo and bus model results. Nothing is calculated live. The bus exterior is an illustration.</p>
-</section>
-
-<!-- ===================== 06 Answer 2 ===================== -->
-<section class="slide" id="slide-06" data-title="Answer 2: AI cuts hours to seconds" data-steps="4">
-  <div class="slide-head">
-    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>CFD simulation result: one empty hotel room</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li>Problem</li><li>Challenges</li><li aria-current="step">Answer 2/4</li><li>Next step</li></ol>
-  </div>
-  <h2 class="headline">Answer 2: in the test room, AI cuts hours to seconds</h2>
-  <p class="summary">To test new cases, we need many simulations. GreenX, a simulated hotel room, has 75. The bus has one.</p>
-  <div class="content g-06">
-    <div class="cases" id="cases-06">
-      <h3>75 simulations of an empty room, with different air-conditioning settings</h3>
-      <div class="grid">
-        <div class="grp g-train"><div class="sqs" data-n="51" aria-hidden="true"></div><p class="lbl"><b>51</b> train the AI</p></div>
-        <div class="grp g-tune"><div class="sqs" data-n="12" aria-hidden="true"></div><p class="lbl"><b>12</b> tune it</p></div>
-        <div class="grp g-test"><div class="sqs" data-n="12" aria-hidden="true"></div><p class="lbl"><b>12</b> test it</p></div>
-      </div>
-    </div>
-    <div class="maps-wrap" data-step="2">
-      <div class="maps">
-        <p class="ml"><b>CFD</b> (reference)</p><p class="ml"><b>PN</b> (AI model)</p><p class="ml"><b>GINO</b> (AI model)</p><p class="ml">°C</p>
-        <img src="assets/img/room-temp-cfd.png" alt="Room temperature from CFD, one test case">
-        <img src="assets/img/room-temp-pn.png" alt="Room temperature predicted by PN">
-        <img src="assets/img/room-temp-gino.png" alt="Room temperature predicted by GINO">
-        <img class="scale" src="assets/img/room-temp-scale.png" alt="Temperature colour scale">
-        <p class="cell-empty"></p>
-        <img class="err" src="assets/img/room-error-pn.png" alt="Error of PN against CFD">
-        <img class="err" src="assets/img/room-error-gino.png" alt="Error of GINO against CFD">
-        <img class="scale err" src="assets/img/room-error-scale.png" alt="Error colour scale">
-      </div>
-      <p class="caption">Top row: temperature (°C). Bottom row: error (°C), brighter means larger. One test case.</p>
-    </div>
-    <div class="interp" data-step="4">
-      <p>Interpolation blends stored cases without AI. It is the most accurate here, but needs 4.1 GB.</p>
-      <p class="limit" style="--d:1"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> Compared with simulation, not with a real room or a bus.</span></p>
-    </div>
-    <div class="table-row" data-step="3">
-      <table class="data t-06">
-        <thead><tr><th>Method</th><th class="num">Time per map</th><th class="num">Average error (RMSE)</th><th class="num">Storage</th></tr></thead>
-        <tbody>
-          <tr><th>CFD</th><td class="num">about 2 hours</td><td class="num">reference</td><td class="num">–</td></tr>
-          <tr><th>PN (AI)</th><td class="num">0.524 s</td><td class="num">0.4016 ± 0.0150 K</td><td class="num">15.2 MB</td></tr>
-          <tr><th>GINO (AI)</th><td class="num">5.014 s</td><td class="num">0.2552 ± 0.0043 K</td><td class="num">22.9 MB</td></tr>
-          <tr><th>Interpolation</th><td class="num">0.173 s</td><td class="num">0.1747 K</td><td class="num">4.1 GB</td></tr>
-        </tbody>
-      </table>
-      <p class="note">RMSE: typical size of the error, lower is better. A 1 K difference equals 1 °C. ±: spread of 3 training runs.</p>
-    </div>
-  </div>
-  <div class="closing" data-step="4">
-    <p class="takeaway">Hours become seconds. The price is some accuracy.</p>
-    <p class="nextq">What if a sensor is wrong? <svg class="ico"><use href="#i-arrow"/></svg></p>
-  </div>
-  <p class="source">GreenX manuscript, Fig. 6 and Table 3. Average of 12 test cases. CFD time: project estimate on 40 cores. Others: one RTX 5090.</p>
-</section>
-
-<!-- ===================== 07 Answer 3 ===================== -->
-<section class="slide" id="slide-07" data-title="Answer 3: calibrate first" data-steps="4">
-  <div class="slide-head">
-    <p class="status is-amber"><svg class="ico"><use href="#i-alert"/></svg>Simulated sensor experiment: same empty room</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li>Problem</li><li>Challenges</li><li aria-current="step">Answer 3/4</li><li>Next step</li></ol>
-  </div>
-  <h2 class="headline">Answer 3: calibrate first, or the sensor harms the map</h2>
-  <p class="summary">A good sensor reading improves the map a little. A wrong reading can make it worse.</p>
-  <div class="content g-07">
-    <div class="left">
-      <div class="blk" data-step="1"><h3>What we did</h3><p>Took the PN map of the hotel room and corrected it with one or two simulated sensor readings. Then added a fixed error, called bias, to the readings.</p></div>
-      <div class="blk" data-step="2"><h3>Perfect readings</h3><p>The average error falls by 0.055–0.075 K, from 0.286 K. Still, 2 to 5 of 12 test cases got worse.</p></div>
-      <div class="blk" data-step="3"><h3>Readings off by ±0.5 K</h3><p>The average benefit is lost in all seven sensor layouts.</p></div>
-      <div class="blk meaning" data-step="4"><h3>What it means</h3><p>Calibrate before use: place the sensors side by side and remove their fixed errors.</p></div>
-    </div>
-    <div class="right">
-      <div class="chart-wrap">
-        <div class="chart">
-          <img src="assets/img/bias-layout-s2s3.png" alt="Manuscript chart: MAE improvement against per-session reading bias, layout S2+S3, noise 0.2 K">
-          <div class="band is-blue" data-step="2" data-until="3" style="left:57.2%" aria-hidden="true"></div>
-          <div class="band is-amber" data-step="3" style="left:20.5%" aria-hidden="true"></div>
-          <div class="band is-amber" data-step="3" style="left:93.9%" aria-hidden="true"></div>
-        </div>
-        <div class="zero-labels">
-          <p class="zl up" style="top:20.6%"><svg class="ico"><use href="#i-up"/></svg>Above 0: the map improves</p>
-          <p class="zl down" style="top:20.6%"><svg class="ico"><use href="#i-down"/></svg>Below 0: the map gets worse</p>
-        </div>
-      </div>
-      <img class="legend-img" src="assets/img/bias-legend.png" alt="Legend: uniform offset, fixed kernel, fitted GP, fitted GP plus gate, sensor-only constant">
-      <p class="caption">Move left or right from 0 to see a larger sensor bias. Each line is one way to correct the map. MAE is the average error.</p>
-      <p class="limit" data-step="4" style="--d:1;margin-top:14px"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> No real sensor has been tested yet.</span></p>
-    </div>
-  </div>
-  <div class="closing" data-step="4">
-    <p class="takeaway">A sensor helps only if we can trust it.</p>
-    <p class="nextq">And if passengers move? <svg class="ico"><use href="#i-arrow"/></svg></p>
-  </div>
-  <p class="source">GreenX manuscript, Fig. 12, Tables 4 and 5. One of seven layouts, with 0.2 K simulated noise. Cells 0.10 m or more from surfaces.</p>
-</section>
-
-<!-- ===================== 08 Answer 4 ===================== -->
-<section class="slide" id="slide-08" data-title="Answer 4: when riders move" data-steps="4">
-  <div class="slide-head">
-    <p class="status is-amber"><svg class="ico"><use href="#i-alert"/></svg>Proposed experiment: not yet simulated</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li>Problem</li><li>Challenges</li><li aria-current="step">Answer 4/4</li><li>Next step</li></ol>
-  </div>
-  <h2 class="headline">Answer 4 is still open: when riders move, heat moves too</h2>
-  <p class="summary">People are heat sources. We need to know how much the map changes when they move.</p>
-  <div class="content g-08">
-    <div class="left">
-      <div class="video-box">
-        <video id="video-heat" muted loop playsinline preload="auto" poster="assets/video/heat-sources-poster.jpg" data-src="assets/video/heat-sources.mp4" aria-label="Bus animation: the driver and six riders as heat sources"></video>
-        <img class="print-poster" src="assets/video/heat-sources-poster.jpg" alt="">
-        <button class="play-btn" type="button" hidden><svg class="ico"><use href="#i-play"/></svg>Play video</button>
-      </div>
-      <div data-step="1">
-        <h3>What we have today</h3>
-        <ul class="dots">
-          <li>One bus case: a driver, 4 people standing in the middle, 2 seated at the rear, nobody at the front.</li>
-          <li>Each body adds heat and warm breath.</li>
-          <li>No AI model has seen them move.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="right">
-      <div data-step="2">
-        <h3>What we propose: two new simulations</h3>
-        <ul class="dots">
-          <li>Only the position of six riders changes. Driver, rider count, HVAC, sunlight and doors stay the same.</li>
-          <li>We then compare the temperature zone by zone.</li>
-        </ul>
-      </div>
-      <div class="riders" data-step="2" style="--d:1" id="riders-08">
-        <div class="switch" role="group" aria-label="Simulation">
-          <button type="button" data-sim="a" aria-pressed="true">Simulation A: six riders at the front</button>
-          <button type="button" data-sim="b" aria-pressed="false">Simulation B: the same six riders at the rear</button>
-        </div>
-        <svg class="riders-svg" viewBox="0 0 820 236" role="img" aria-label="Top view of the cabin with zones rear, middle, front and driver, one driver and six riders">
-          <rect x="6" y="6" width="808" height="176" rx="34" fill="#F1F5F8" stroke="#0B1F3A" stroke-width="3"/>
-          <path d="M210 6v176M410 6v176M610 6v176" stroke="#B8C5D3" stroke-width="3" stroke-dasharray="8 7"/>
-          <g font-size="24" font-weight="600" fill="#0B1F3A" text-anchor="middle" font-family="Be Vietnam Pro"><text x="108" y="220">Rear</text><text x="310" y="220">Middle</text><text x="510" y="220">Front</text><text x="712" y="220">Driver</text></g>
-          <g transform="translate(730 94)"><circle r="24" fill="#0B1F3A"/><circle r="10" fill="#4A5B70"/><path d="M34 -20v40" stroke="#0B1F3A" stroke-width="6" stroke-linecap="round"/></g>
-          <g class="rider-set">
-            <g class="rider" style="--d:0"><g transform="translate(450 62)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
-            <g class="rider" style="--d:1"><g transform="translate(510 62)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
-            <g class="rider" style="--d:2"><g transform="translate(570 62)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
-            <g class="rider" style="--d:3"><g transform="translate(450 126)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
-            <g class="rider" style="--d:4"><g transform="translate(510 126)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
-            <g class="rider" style="--d:5"><g transform="translate(570 126)"><circle r="21" fill="#2B5C8A"/><circle r="9" fill="#D5ECE8"/></g></g>
-          </g>
-        </svg>
-        <p class="illus"><svg class="ico"><use href="#i-alert"/></svg>Illustration. No result yet.</p>
-      </div>
-    </div>
-  </div>
-  <div class="closing" data-step="4">
-    <p class="takeaway">We do not know how large the difference is.</p>
-    <p class="nextq">How do we find out? <svg class="ico"><use href="#i-arrow"/></svg></p>
-  </div>
-  <p class="source">Bus animation, Sensora project. Drawings show rider zones only. Exact seats are to be agreed.</p>
-</section>
-
-<!-- ===================== 09 Next step ===================== -->
-<section class="slide" id="slide-09" data-title="Next step" data-steps="4">
-  <div class="slide-head">
-    <p class="status is-teal"><svg class="ico"><use href="#i-propose"/></svg>Proposed: decision needed today</p>
-    <ol class="tracker" aria-label="Story"><li>Question</li><li>Problem</li><li>Challenges</li><li>Answers</li><li aria-current="step">Next step</li></ol>
-  </div>
-  <h2 class="headline">Next step: two simulations, then six sensors on one bus</h2>
-  <p class="summary">First we check if moving passengers matters. Then we test the idea with real sensors.</p>
-  <div class="content">
-    <div class="flow">
-      <svg class="arrows" viewBox="0 0 1524 312" preserveAspectRatio="none" aria-hidden="true">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5B70"/></marker></defs>
-        <path data-step="1" d="M304 100H344" stroke="#4A5B70" stroke-width="3" marker-end="url(#ah)"/>
-        <path data-step="2" d="M700 100H738" stroke="#4A5B70" stroke-width="3" marker-end="url(#ah)"/>
-        <path data-step="2" d="M1090 100H1146" stroke="#0F766E" stroke-width="3" marker-end="url(#ah)"/>
-        <path data-step="2" d="M916 200V246" stroke="#B45309" stroke-width="3" marker-end="url(#ah)"/>
-      </svg>
-      <div class="node n-done" data-step="1" style="left:0;top:16px;width:300px;height:168px">
-        <p class="k"><svg class="ico"><use href="#i-result"/></svg>Done</p><h4>Web demo</h4><p>One stored bus case: simulation and AI.</p>
-      </div>
-      <div class="node n-ok" data-step="1" style="--d:1;left:348px;top:16px;width:350px;height:168px">
-        <p class="k"><svg class="ico"><use href="#i-propose"/></svg>Approve today</p><h4>Two simulations</h4><p>Six riders at the front, then at the rear. All else is the same.</p>
-      </div>
-      <div class="decision" data-step="2" style="left:742px;top:0;width:348px;height:200px">
-        <svg viewBox="0 0 348 200" preserveAspectRatio="none" aria-hidden="true"><path d="M174 3 345 100 174 197 3 100z" fill="#FDF1DC" stroke="#B45309" stroke-width="3"/></svg>
-        <span>Is the difference larger than sensor noise?</span>
-      </div>
-      <p class="lab lab-yes" data-step="2" style="left:1100px;top:56px;color:#0F766E">Yes</p>
-      <p class="lab lab-no" data-step="2" style="left:930px;top:206px;color:#B45309">No</p>
-      <div class="node n-then" data-step="2" style="--d:1;left:1150px;top:16px;width:374px;height:168px">
-        <p class="k"><svg class="ico"><use href="#i-propose"/></svg>Then, proposed</p><h4>Six sensors, one bus</h4><p>Five feed the map. One stays hidden to check it.</p>
-      </div>
-      <p class="node n-stop" data-step="2" style="--d:1;left:800px;top:252px;width:232px">Stop and rethink</p>
-      <p class="noise-note" data-step="2" style="left:0;top:214px;width:700px">Sensor noise is the small random change in a reading, even when the temperature is steady.</p>
-    </div>
-    <div class="ask" data-step="3">
-      <h3>What we ask from you today</h3>
+  <h2 class="headline">Virtual sensing: a method, a framework and a bus demo</h2>
+  <p class="summary">What we have today, and where we need your advice.</p>
+  <div class="content g-09">
+    <ul class="sum3">
+      <li data-step="1"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Method:</b> error cut to less than half of a simple estimate, on one bus case</span></li>
+      <li data-step="1" style="--d:1"><svg class="ico c-teal"><use href="#i-propose"/></svg><span><b>Framework:</b> other spaces and control</span></li>
+      <li data-step="1" style="--d:2"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Demo:</b> open to everyone, one case so far</span></li>
+    </ul>
+    <div class="ask" data-step="2">
+      <h3>We would like your advice</h3>
       <ol>
-        <li>Approve two matched bus simulations.</li>
-        <li>Agree the largest error we accept, in °C.</li>
-        <li>Give your view on putting all six sensors on one bus first, not spread over three buses.</li>
+        <li>Can we run the two new bus simulations?</li>
+        <li>Which topic comes first: sensor layout or rider counting?</li>
+        <li>How accurate must the map be, in °C, to be useful?</li>
       </ol>
     </div>
   </div>
-  <div class="closing full" data-step="4">
-    <p class="takeaway">Can a few sensors tell us? Possibly, once all four answers work together on a bus.</p>
+  <div class="closing full" data-step="3">
+    <p class="takeaway">Thank you. Questions?</p>
   </div>
-  <p class="source">Pilot plan, Sensora project. The sensor-noise level for the bus must be agreed first.</p>
 </section>
 
 <!-- ===================== 10 Backup: key terms ===================== -->
-<section class="slide backup" id="slide-10" data-title="Key terms in plain words" data-steps="0">
+<section class="slide backup" id="slide-10" data-title="Key terms" data-steps="0">
   <div class="slide-head"><span></span><p class="backup-tag">Backup</p></div>
   <h2 class="headline">Key terms in plain words</h2>
   <div class="content">
@@ -491,65 +435,70 @@
       <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><th>CFD</th><td>Computational fluid dynamics. A physics simulation of how air and heat move.</td></tr>
+        <tr><th>Virtual sensor</th><td>A model that estimates the air at a place with no real sensor.</td></tr>
+        <tr><th>PN</th><td>Our AI model, PN-DeepONet. It learns from simulation and fills in the map.</td></tr>
+        <tr><th>Hidden blocks</th><td>Parts of the cabin that the AI does not see while it learns.</td></tr>
+        <tr><th>MAE</th><td>The average size of the error.</td></tr>
+        <tr><th>RMSE</th><td>Like MAE, but large errors count more.</td></tr>
         <tr><th>Zone</th><td>One part of the cabin: driver, front, middle or rear.</td></tr>
-        <tr><th>Virtual probe</th><td>A point where we read the value from the simulation. It is not a real sensor.</td></tr>
-        <tr><th>AI model (PN, GINO)</th><td>Two neural networks. They learn from simulations and then draw a new map quickly.</td></tr>
-        <tr><th>Interpolation</th><td>Blending the closest stored simulations. It does not use AI.</td></tr>
-        <tr><th>RMSE and MAE</th><td>Two ways to give the typical size of an error. Lower is better. Do not compare one with the other.</td></tr>
-        <tr><th>Bias</th><td>A fixed error. The sensor always reads too high, or always too low.</td></tr>
-        <tr><th>Noise</th><td>Small random changes in a reading.</td></tr>
         <tr><th>Calibration</th><td>Comparing sensors side by side and removing their fixed errors.</td></tr>
         <tr><th>HVAC</th><td>Heating, ventilation and air conditioning.</td></tr>
-        <tr><th>K (kelvin)</th><td>For temperature differences, 1 K is the same as 1 °C.</td></tr>
+        <tr><th>Steady case</th><td>The air does not change with time.</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<!-- ===================== 11 Backup: GreenX and Sensora ===================== -->
-<section class="slide backup" id="slide-11" data-title="GreenX tests the method, Sensora Bus shows the use" data-steps="0">
-  <div class="slide-head"><span></span><p class="backup-tag">Backup</p></div>
-  <h2 class="headline">GreenX tests the method, Sensora Bus shows the use</h2>
-  <div class="content g-11">
-    <span></span>
-    <div class="step"><img src="assets/img/step-1.png" alt="Bus cabin simulation"><h3>1 Simulate</h3><p>Compute the air in detail, once</p></div>
-    <div class="step"><img src="assets/img/step-2.png" alt="AI output for the hotel room"><h3>2 Learn</h3><p>AI learns the pattern from simulations</p></div>
-    <div class="step"><img src="assets/img/step-3.png" alt="Proposed sensor positions in the bus"><h3>3 Correct</h3><p>Sensor readings adjust the map</p></div>
-    <div class="step"><img src="assets/img/step-4.png" alt="Web demo screen"><h3>4 Show</h3><p>Staff see each zone on a screen</p></div>
-    <span class="rowgap"></span>
-    <p class="rowlab"><b>GreenX</b><span>hotel room</span></p>
-    <p class="chip is-blue span2"><svg class="ico"><use href="#i-result"/></svg>75 simulations, two AI models tested</p>
-    <p class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>simulated readings</p>
-    <p class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>no app</p>
-    <p class="rowlab"><b>Sensora Bus</b><span>bus cabin</span></p>
-    <p class="chip is-blue span2"><svg class="ico"><use href="#i-result"/></svg>1 simulation, AI predicts the same case</p>
-    <p class="chip is-amber"><svg class="ico"><use href="#i-alert"/></svg>no sensors yet</p>
-    <p class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>web demo</p>
-  </div>
-  <div class="closing full"><p class="takeaway">The room tests the method. The bus shows the use.</p></div>
-  <p class="source">Sensor positions are proposed. Room models are not used on the bus.</p>
-</section>
-
-<!-- ===================== 12 Backup: sensor bias ===================== -->
-<section class="slide backup" id="slide-12" data-title="Sensor bias: two sensor layouts" data-steps="0">
+<!-- ===================== 11 Backup: all test scores ===================== -->
+<section class="slide backup" id="slide-11" data-title="All test scores" data-steps="0">
   <div class="slide-head">
-    <p class="status is-amber"><svg class="ico"><use href="#i-alert"/></svg>Simulated sensor experiment: same empty room</p>
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Result: hidden test blocks of one bus case</p>
     <p class="backup-tag">Backup</p>
   </div>
-  <h2 class="headline">Sensor bias: results for two sensor layouts</h2>
-  <div class="content g-12">
-    <div class="box is-blue"><h3><svg class="ico"><use href="#i-result"/></svg>Ideal sensor</h3><p>0.055–0.075 K better on average, from 0.286 K MAE. But 2–5 of 12 cases got worse.</p></div>
-    <div class="box is-amber"><h3><svg class="ico"><use href="#i-alert"/></svg>Sensor off by ±0.5 K</h3><p>The average gain is reversed in all seven sensor layouts.</p></div>
-    <span></span>
-    <figure class="chart"><img src="assets/img/bias-layout-s3.png" alt="Manuscript chart: MAE improvement against reading bias, layout S3"></figure>
-    <figure class="chart"><img src="assets/img/bias-layout-s2s3.png" alt="Manuscript chart: MAE improvement against reading bias, layout S2+S3"></figure>
-    <div class="zero-labels z12">
-      <p class="zl up"><svg class="ico"><use href="#i-up"/></svg>Above 0: map improves</p>
-      <p class="zl down"><svg class="ico"><use href="#i-down"/></svg>Below 0: the correction made the map worse</p>
-    </div>
-    <div style="grid-column: 1 / 3"><img class="legend-img wide" src="assets/img/bias-legend.png" alt="Legend: uniform offset, fixed kernel, fitted GP, fitted GP plus gate, sensor-only constant"><p class="caption">Two of seven layouts. Both charts also include 0.2 K simulated noise.</p></div>
+  <h2 class="headline">All test scores on the hidden blocks</h2>
+  <div class="content g-11">
+    <table class="data t-11">
+      <thead><tr><th>Method</th><th class="num">Temperature MAE</th><th class="num">Temperature RMSE</th><th class="num">Airspeed MAE</th></tr></thead>
+      <tbody>
+        <tr><th>One average value</th><td class="num">3.64 °C</td><td class="num">4.54 °C</td><td class="num">0.51 m/s</td></tr>
+        <tr><th>Nearest known points</th><td class="num">3.25 °C</td><td class="num">5.00 °C</td><td class="num">0.28 m/s</td></tr>
+        <tr><th>AI, basic model</th><td class="num">1.29 °C</td><td class="num">2.57 °C</td><td class="num">0.12 m/s</td></tr>
+        <tr class="is-pick"><th>AI, PN (our choice)</th><td class="num">1.24 °C</td><td class="num">2.52 °C</td><td class="num">0.11 m/s</td></tr>
+        <tr><th>AI, PN with the air rule</th><td class="num">1.21 °C</td><td class="num">2.62 °C</td><td class="num">0.43 m/s</td></tr>
+      </tbody>
+    </table>
+    <ul class="notes3">
+      <li>95% of the points have a temperature error below 4.74 °C (PN).</li>
+      <li>On surfaces, PN is worse: 1.88 °C and 0.51 m/s.</li>
+      <li>The basic model is close to PN, so the choice of model matters less than the tests that are missing.</li>
+    </ul>
   </div>
-  <div class="closing full"><p class="takeaway">In both layouts, a larger bias removes the benefit.</p></div>
+  <p class="source">Sensora bus model, spatial test: 156,444 air points in hidden test blocks, scored once. Average over points, not over volume.</p>
+</section>
+
+<!-- ===================== 12 Backup: four example points ===================== -->
+<section class="slide backup" id="slide-12" data-title="Four example points" data-steps="0">
+  <div class="slide-head">
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Result: four points of one bus case</p>
+    <p class="backup-tag">Backup</p>
+  </div>
+  <h2 class="headline">At four example points, AI is close to the simulation in temperature</h2>
+  <div class="content g-12">
+    <table class="data t-12">
+      <thead>
+        <tr class="grp-head"><th rowspan="2">Point in the cabin, front to rear</th><th colspan="2" class="num">Temperature, °C</th><th colspan="2" class="num">Airspeed, m/s</th></tr>
+        <tr><th class="num">CFD</th><th class="num">AI</th><th class="num">CFD</th><th class="num">AI</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Driver's head<span class="tag">used in training</span></th><td class="num">22.99</td><td class="num">23.02</td><td class="num">0.32</td><td class="num">0.37</td></tr>
+        <tr class="is-new"><th>Front aisle<span class="tag">new to AI</span></th><td class="num">22.78</td><td class="num">22.62</td><td class="num">0.30</td><td class="num">0.26</td></tr>
+        <tr><th>Middle door<span class="tag">used in training</span></th><td class="num">21.68</td><td class="num">21.55</td><td class="num">0.19</td><td class="num">0.17</td></tr>
+        <tr class="is-new"><th>Rear seat<span class="tag">new to AI</span></th><td class="num">22.49</td><td class="num">22.36</td><td class="num">0.02</td><td class="num"><span class="warn"><svg class="ico"><use href="#i-alert"/></svg>0.14</span></td></tr>
+      </tbody>
+    </table>
+    <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Caution:</b> These four points are better than the average. The average error in hidden blocks is 1.24 °C.</span></p>
+  </div>
+  <p class="source">Stored probe values of the bus demo. CFD: simulation. AI: PN model.</p>
 </section>
 
 <!-- ===================== 13 Backup: six nodes ===================== -->
@@ -571,7 +520,7 @@
         <ol class="nodes6">
           <li><i>1</i>Driver</li><li><i>2</i>Front</li><li><i>3</i>Middle</li><li><i>4</i>Rear</li><li><i>5</i>Return air</li><li class="hidden-ref"><i>6</i>Hidden reference</li>
         </ol>
-        <p class="note" style="margin-top:14px">The draft spread these six across three buses.</p>
+        <p class="nodes-note">Five measure the zones. One stays hidden to check the estimate.</p>
       </div>
       <figure><img src="assets/img/sensor-positions.png" alt="Demo drawing of a bus with four proposed sensor positions"><figcaption class="caption">Proposed: four possible positions per bus (demo drawing)</figcaption></figure>
     </div>
@@ -579,8 +528,8 @@
   <p class="source">Node positions and data links are undecided. HVAC control is outside this pilot.</p>
 </section>
 
-<!-- ===================== 14 Backup: gates ===================== -->
-<section class="slide backup" id="slide-14" data-title="Deployment stages and gates" data-steps="0">
+<!-- ===================== 14 Backup: deployment stages ===================== -->
+<section class="slide backup" id="slide-14" data-title="Deployment stages" data-steps="0">
   <div class="slide-head">
     <p class="status is-teal"><svg class="ico"><use href="#i-propose"/></svg>Proposed deployment path</p>
     <p class="backup-tag">Backup</p>
@@ -590,7 +539,7 @@
     <table class="data t-14">
       <thead><tr><th>Stage</th><th>What it delivers</th><th>Gate</th></tr></thead>
       <tbody>
-        <tr><th>Web demo (today)</th><td>Browser playback of one stored bus case, CFD and AI</td><td>Check done: rear-seat value traced to the simulation file</td></tr>
+        <tr><th>Web demo (today)</th><td>Browser playback of one stored bus case, CFD and AI</td><td>Rear-seat value traced to the simulation file</td></tr>
         <tr><th>Two CFD runs (decision today)</th><td>Front against rear riders, all else fixed</td><td>Zone difference exceeds sensor noise. If not, stop.</td></tr>
         <tr><th>One-bus pilot (proposed)</th><td>Six nodes, zone readings, staff review</td><td>Nodes pass calibration. Whole trips held out.</td></tr>
         <tr><th>Corrected map (later)</th><td>Temperature map from a validated bus model</td><td>Beats nearest sensor, sensor average and uncorrected model</td></tr>
@@ -616,7 +565,7 @@
       <button class="backup-cta" id="backup-cta" type="button" hidden>End of talk · Backup slides <svg class="ico"><use href="#i-arrow"/></svg></button>
     </div>
     <div class="bar-right">
-      <a class="icon-btn bar-btn" href="Sensora-GreenX-deck.pdf" download title="Download the PDF"><svg class="ico"><use href="#i-pdf"/></svg>PDF</a>
+      <a class="icon-btn bar-btn" href="Sensora-Bus-deck.pdf" download title="Download the PDF"><svg class="ico"><use href="#i-pdf"/></svg>PDF</a>
       <button class="icon-btn bar-btn" type="button" data-action="presenter" title="Presenter window (S)"><svg class="ico"><use href="#i-screen"/></svg>Presenter</button>
       <button class="icon-btn bar-btn" type="button" data-action="fullscreen" title="Full screen (F)"><svg class="ico"><use href="#i-full"/></svg>Full screen</button>
     </div>

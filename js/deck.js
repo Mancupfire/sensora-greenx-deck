@@ -8,11 +8,11 @@
   var stage = document.getElementById('stage');
   var viewport = document.getElementById('viewport');
   var MAIN = slides.filter(function (s) { return !s.classList.contains('backup'); }).length;
-  var TIMER_WARN = 9 * 60, TIMER_OVER = 10 * 60;
+  var TIMER_WARN = 10 * 60, TIMER_OVER = 11 * 60;
   var listeners = {};
   var cur = -1, step = 0;
   var notes = {}, targets = {};
-  var channel = ('BroadcastChannel' in window) ? new BroadcastChannel('sensora-greenx-deck') : null;
+  var channel = ('BroadcastChannel' in window) ? new BroadcastChannel('sensora-bus-deck') : null;
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -169,7 +169,7 @@
       var t = $('timer'), tt = $('timer-time'), tf = $('timer-flag'), tg = $('timer-toggle');
       if (tt) tt.textContent = fmt(sec);
       if (t) { t.classList.toggle('is-warn', lv === 'warn'); t.classList.toggle('is-over', lv === 'over'); }
-      if (tf) tf.textContent = lv === 'over' ? 'Over 10 min' : lv === 'warn' ? 'Past 9 min' : '';
+      if (tf) tf.textContent = lv === 'over' ? 'Over 11 min' : lv === 'warn' ? 'Past 10 min' : '';
       if (tg) {
         tg.setAttribute('aria-label', st.running ? 'Pause timer' : 'Start timer');
         tg.querySelector('use').setAttribute('href', st.running ? '#i-pause' : '#i-play');
@@ -178,7 +178,7 @@
       if (pt && !isPresenter) { pt.textContent = fmt(sec); }
     }
     setInterval(function () { if (st.running) { render(); broadcast(); } }, 500);
-    // setElapsed exists for rehearsal and the browser tests (for example, jump to 9:00 to see the warning).
+    // setElapsed exists for rehearsal and the browser tests (for example, jump to 10:00 to see the warning).
     function setElapsed(sec) { st.base = sec; st.since = Date.now(); save(); render(); broadcast(); }
     return { start: start, pause: pause, toggle: toggle, reset: reset, autoStart: autoStart, render: render, elapsed: elapsed, setElapsed: setElapsed, state: function () { return st; }, level: level };
   })();

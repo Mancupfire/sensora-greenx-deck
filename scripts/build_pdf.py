@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Sensora-GreenX-deck.pdf: one page per slide, every reveal shown, videos replaced by posters.
+"""Build Sensora-Bus-deck.pdf: one page per slide, every reveal shown, videos replaced by posters.
 
 Usage (from the project folder):  python3 scripts/build_pdf.py
 Needs Python 3 (standard library only) and Google Chrome or Chromium.
@@ -17,7 +17,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "Sensora-GreenX-deck.pdf"
+OUT = ROOT / "Sensora-Bus-deck.pdf"
 CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome",
               "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
               r"C:\Program Files\Google\Chrome\Application\chrome.exe"]

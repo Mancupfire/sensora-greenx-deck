@@ -139,7 +139,16 @@ async function desktop(browser, base, w, h) {
   ok(steps.every(s => s <= 4), `${label}: 4 reveals or fewer per slide`);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${label}: no scrollbars in present mode`);
 
-  // QR code to the live web demo: slide 01 only, 48 px from the top and right edges, opens a new tab, never moves the deck
+  // QR code to the live web demo: on the cover (48 px from the top and right edges) and large on the demo slide 07
+  const qr07 = await page.evaluate(() => {
+    const a = document.querySelector('#slide-07 a.demo-qr'), img = a && a.querySelector('img');
+    const b = document.querySelector('#slide-07 a.demo-link');
+    return { href: a && a.getAttribute('href'), target: a && a.target, img: img && img.getAttribute('src'), w: img && +img.getAttribute('width'),
+      cssW: img && parseFloat(getComputedStyle(img).width), btn: b && b.textContent.trim(), bhref: b && b.getAttribute('href') };
+  });
+  ok(qr07.href === 'https://mancupfire.github.io/sensora-bus-digital-twin/#overview' && qr07.target === '_blank' && qr07.img === 'assets/img/qr-web-demo.svg', `${label}: slide 07 has the same QR code and link as the cover`);
+  ok(qr07.cssW >= 230 && qr07.cssW <= 250, `${label}: slide 07 QR code is about 240 px (got ${qr07.cssW})`);
+  ok(qr07.btn === 'Open the live demo' && qr07.bhref === qr07.href, `${label}: slide 07 button "Open the live demo" opens the demo`);
   const qr = await page.evaluate(() => {
     const links = [...document.querySelectorAll('.slide a.cover-qr')];
     const a = links[0], s = document.getElementById('slide-01');
@@ -151,7 +160,7 @@ async function desktop(browser, base, w, h) {
       img: a.querySelector('img').getAttribute('src'), caption: a.textContent.trim(),
       top: Math.round((q.top - S.top) / k), right: Math.round((S.right - q.right) / k), moved };
   });
-  ok(qr.n === 1 && qr.inSlide === 'slide-01', `${label}: QR code only on slide 01`);
+  ok(qr.n === 1 && qr.inSlide === 'slide-01', `${label}: cover QR box only on slide 01`);
   ok(qr.href === 'https://mancupfire.github.io/sensora-bus-digital-twin/#overview' && qr.target === '_blank' && /noopener/.test(qr.rel) && !!qr.aria, `${label}: QR link, new tab, noopener, aria-label`);
   ok(qr.img === 'assets/img/qr-web-demo.svg' && qr.caption === 'Scan to open the live web demo', `${label}: QR image and caption`);
   ok(qr.top === 48 && qr.right === 48, `${label}: QR box 48 px from top and right (got ${qr.top}, ${qr.right})`);
@@ -212,11 +221,24 @@ async function desktop(browser, base, w, h) {
       await page.screenshot({ path: path.join(SHOTS, `${label}-${ids[i]}-step${k}.png`) });
     }
   }
-  // Slide 05 airspeed view and slide 08 manual switch must also fit
-  await page.evaluate(() => Deck.go(4, 3)); await settle(page);
-  await page.click('#slide-05 [data-viz="v"]'); await settle(page);
-  ok((await page.evaluate(layoutProbe, 'slide-05')).length === 0, `${label}: slide-05 airspeed view fits`);
-  await page.screenshot({ path: path.join(SHOTS, `${label}-slide-05-airspeed.png`) });
+  // Slide 08 riders: front at the start, step 2 moves them to the rear (simulation B)
+  await page.evaluate(() => Deck.go(7, 1)); await settle(page);
+  ok(await page.evaluate(() => document.getElementById('riders-08').getAttribute('data-sim-now') === 'a'), `${label}: slide 08 step 1 shows simulation A`);
+  await page.evaluate(() => Deck.go(7, 2)); await settle(page);
+  ok(await page.evaluate(() => document.getElementById('riders-08').getAttribute('data-sim-now') === 'b'), `${label}: slide 08 step 2 shows simulation B`);
+  // Limits are never hidden behind a step
+  const hiddenLimits = await page.evaluate(() => [...document.querySelectorAll('.slide .limit')].filter(l => l.closest('[data-step]')).map(l => l.closest('.slide').id));
+  ok(hiddenLimits.length === 0, `${label}: every Limit line is visible from the first state (${hiddenLimits.join(', ')})`);
+  // Slide 04 maps share one size so steps 1 and 3 can be compared
+  const mapSizes = await page.evaluate(() => [...document.querySelectorAll('#slide-04 figure.dark img')].slice(0, 3).map(im => Math.round(im.getBoundingClientRect().width) + 'x' + Math.round(im.getBoundingClientRect().height)));
+  ok(new Set(mapSizes).size === 1, `${label}: slide 04 maps 1 to 3 have the same size (${mapSizes.join(', ')})`);
+  // Text never smaller than 18 px on the 1600 x 900 stage (chart pictures excluded)
+  const small = await page.evaluate(() => [...document.querySelectorAll('.slide *')].filter(el => {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) return false;
+    if (el.closest('.sr-only, title')) return false;
+    return parseFloat(getComputedStyle(el).fontSize) < 18;
+  }).map(el => el.closest('.slide').id + ' ' + el.tagName + ' "' + el.textContent.trim().slice(0, 30) + '"'));
+  ok(small.length === 0, `${label}: no slide text below 18 px: ${small.slice(0, 6).join('; ')}`);
 
   // Images all loaded
   const badImg = await page.evaluate(() => [...document.images].filter(im => !im.complete || im.naturalWidth === 0).map(im => im.getAttribute('src')));
@@ -232,8 +254,8 @@ async function keyboardAndPanels(ctx, page, label) {
   await page.evaluate(() => Deck.go(2, 0));
   await page.keyboard.press('n'); await page.waitForTimeout(600);
   const n = await page.evaluate(() => ({ open: !document.getElementById('notes').hidden, text: document.getElementById('notes-body').textContent, meta: document.getElementById('notes-meta').textContent }));
-  ok(n.open && n.text.includes('So what problem do we need to solve?'), `${label}: N opens notes with the script of slide 03`);
-  ok(/Target 01:00/.test(n.meta) && /02:20 of 08:20/.test(n.meta), `${label}: notes show target time and running total (got "${n.meta}")`);
+  ok(n.open && n.text.includes('So we use a virtual sensor.'), `${label}: N opens notes with the script of slide 03`);
+  ok(/Target 00:50/.test(n.meta) && /02:15 of 08:25/.test(n.meta), `${label}: notes show target time and running total (got "${n.meta}")`);
   ok((await page.evaluate(layoutProbe, 'slide-03')).length === 0, `${label}: slide 03 still fits with notes open`);
   await page.screenshot({ path: path.join(SHOTS, `${label}-notes.png`) });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -244,30 +266,33 @@ async function keyboardAndPanels(ctx, page, label) {
   await page.screenshot({ path: path.join(SHOTS, `${label}-contents.png`) });
   await page.evaluate(() => { const b = [...document.querySelectorAll('#toc button')][10]; b.click(); });
   ok(await page.evaluate(() => Deck.index === 10 && document.getElementById('contents').hidden), `${label}: contents entry opens backup slide 2 and closes`);
-  // Timer: starts on slide 02, pause, reset, amber at 9:00, red at 10:00
+  ok(await page.evaluate(() => [...document.querySelectorAll('#toc button')].map(b => b.textContent).join('|').includes('Demo: the bus cabin')), `${label}: contents shows the slide 07 title`);
+  // Timer: starts on slide 02, pause, reset, amber at 10:00, red at 11:00
   await page.evaluate(() => { Deck.timer.reset(); Deck.go(0, 0); });
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300);
   const t1 = await page.evaluate(() => ({ run: Deck.timer.state().running, sec: Deck.timer.elapsed() }));
   ok(t1.run && t1.sec > 0.5, `${label}: timer starts when slide 02 opens`);
   await page.click('#timer-toggle'); const a = await page.evaluate(() => Deck.timer.elapsed()); await page.waitForTimeout(700);
   ok(await page.evaluate(x => !Deck.timer.state().running && Deck.timer.elapsed() === x, a), `${label}: timer pauses`);
-  await page.evaluate(() => Deck.timer.setElapsed(9 * 60)); await page.waitForTimeout(100);
-  ok(await page.evaluate(() => document.getElementById('timer').classList.contains('is-warn') && /9 min/.test(document.getElementById('timer-flag').textContent)), `${label}: timer turns amber with a word at 9:00`);
+  await page.evaluate(() => Deck.timer.setElapsed(10 * 60 - 2)); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => !document.getElementById('timer').classList.contains('is-warn')), `${label}: timer still normal just before 10:00`);
   await page.evaluate(() => Deck.timer.setElapsed(10 * 60)); await page.waitForTimeout(100);
-  ok(await page.evaluate(() => document.getElementById('timer').classList.contains('is-over')), `${label}: timer turns red at 10:00`);
+  ok(await page.evaluate(() => document.getElementById('timer').classList.contains('is-warn') && /10 min/.test(document.getElementById('timer-flag').textContent)), `${label}: timer turns amber with a word at 10:00`);
+  await page.evaluate(() => Deck.timer.setElapsed(11 * 60)); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => document.getElementById('timer').classList.contains('is-over')), `${label}: timer turns red at 11:00`);
   await page.click('#timer-reset');
   ok(await page.evaluate(() => Deck.timer.elapsed() === 0 && document.getElementById('timer-time').textContent === '00:00'), `${label}: timer resets`);
   // Presenter window in sync through BroadcastChannel
-  await page.evaluate(() => Deck.go(4, 0));
+  await page.evaluate(() => Deck.go(5, 0));
   const [pw] = await Promise.all([ctx.waitForEvent('page'), page.keyboard.press('s')]);
   await pw.waitForLoadState('load'); await pw.waitForTimeout(1200);
-  ok(/^05 · Answer 1/.test(await pw.textContent('#p-title')), `${label}: S opens the presenter window on the current slide`);
-  ok(/Answer one: simulate the air/.test(await pw.textContent('#p-notes')), `${label}: presenter window shows the notes`);
+  ok(/^06 · Framework to apply/.test(await pw.textContent('#p-title')), `${label}: S opens the presenter window on the current slide`);
+  ok(/These steps are not only for this bus/.test(await pw.textContent('#p-notes')), `${label}: presenter window shows the notes`);
   await page.keyboard.press('ArrowRight'); await pw.waitForTimeout(400);
   ok(/Step 1 of 3/.test(await pw.textContent('#p-meta')), `${label}: presenter follows the main window`);
   await pw.keyboard.press('ArrowRight'); await page.waitForTimeout(400);
-  ok(await page.evaluate(() => Deck.index === 4 && Deck.step === 2), `${label}: keys in the presenter window drive the main window`);
-  ok(/Answer 2/.test(await pw.textContent('#p-next')), `${label}: presenter shows the next slide title`);
+  ok(await page.evaluate(() => Deck.index === 5 && Deck.step === 2), `${label}: keys in the presenter window drive the main window`);
+  ok(/Demo: the bus cabin/.test(await pw.textContent('#p-next')), `${label}: presenter shows the next slide title`);
   await pw.screenshot({ path: path.join(SHOTS, `${label}-presenter.png`) });
   await pw.close();
   // Full screen
@@ -281,15 +306,11 @@ async function keyboardAndPanels(ctx, page, label) {
   const pr = await page.evaluate(() => ({ called: window.__printed, all: [...document.querySelectorAll('.slide [data-step]')].every(e => e.classList.contains('on') || e.hasAttribute('data-until')) }));
   ok(pr.called === 1 && pr.all, `${label}: P prints with all reveals shown`);
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-  ok(await page.evaluate(() => Deck.index === 2 && document.querySelector('#slide-03 .cols3').classList.contains('on') === false), `${label}: after printing the slide returns to its state`);
-  // Row links on slide 04
-  await page.evaluate(() => Deck.go(3, 4)); await settle(page);
-  await page.click('#slide-04 tr[data-goto="07"]');
-  ok(await page.evaluate(() => Deck.index === 6 && Deck.step === 0), `${label}: clicking row 3 on slide 04 opens answer 3`);
+  ok(await page.evaluate(() => Deck.index === 2 && document.querySelector('#slide-03 .closing').classList.contains('on') === false), `${label}: after printing the slide returns to its state`);
 }
 
 async function videos(page, label) {
-  for (const [i, id] of [[1, 'video-cabin'], [7, 'video-heat']]) {
+  for (const [i, id] of [[6, 'video-cabin'], [7, 'video-heat']]) {
     await page.evaluate(i => Deck.go(i, 0), i);
     const ready = await page.waitForFunction(id => document.getElementById(id).readyState >= 3, id, { timeout: 20000 }).then(() => true, () => false);
     const t0 = await page.evaluate(id => document.getElementById(id).currentTime, id);
@@ -300,13 +321,18 @@ async function videos(page, label) {
     ok(Math.abs(v.w / v.h - 16 / 9) < 0.01 && Math.abs(v.bw / v.bh - 16 / 9) < 0.02 && v.fit === 'contain' && v.filter === 'none', `${label}: ${id} shown at 16:9, uncropped, no filter (${v.w}x${v.h}, box ${v.bw.toFixed(0)}x${v.bh.toFixed(0)})`);
   }
   // Leaving a slide pauses and rewinds its video; the next slide's video is fetched early
-  await page.evaluate(() => Deck.go(0, 0)); await page.waitForTimeout(400);
-  const left = await page.evaluate(() => { const v = document.getElementById('video-cabin'); return { paused: v.paused, t: v.currentTime, src: !!v.getAttribute('src') }; });
-  ok(left.paused && left.t === 0 && left.src, `${label}: leaving slide 02 pauses and rewinds; on slide 01 the slide-02 video is loaded early`);
+  const deckUrl = page.url().replace(/#.*$/, '');
+  await page.goto('about:blank'); await page.goto(deckUrl + '#slide-06');
+  await page.waitForFunction(() => window.Deck && Deck.index === 5); await page.waitForTimeout(600);
+  ok(await page.evaluate(() => !!document.getElementById('video-cabin').getAttribute('src')), `${label}: on slide 06 the slide-07 video is fetched early`);
+  await page.evaluate(() => Deck.go(6, 0)); await page.waitForTimeout(1500);
+  await page.evaluate(() => Deck.go(5, 0)); await page.waitForTimeout(400);
+  const left = await page.evaluate(() => { const v = document.getElementById('video-cabin'); return { paused: v.paused, t: v.currentTime }; });
+  ok(left.paused && left.t === 0, `${label}: leaving slide 07 pauses and rewinds its video`);
   // Chapter buttons
-  await page.evaluate(() => Deck.go(1, 0)); await page.waitForTimeout(800);
-  await page.click('#slide-02 .chapters button:nth-child(3)'); await page.waitForTimeout(600);
-  const ch = await page.evaluate(() => ({ t: document.getElementById('video-cabin').currentTime, on: [...document.querySelectorAll('#slide-02 .chapters button')].map(b => b.getAttribute('aria-pressed')).join() }));
+  await page.evaluate(() => Deck.go(6, 0)); await page.waitForTimeout(800);
+  await page.click('#slide-07 .chapters button:nth-child(3)'); await page.waitForTimeout(600);
+  const ch = await page.evaluate(() => ({ t: document.getElementById('video-cabin').currentTime, on: [...document.querySelectorAll('#slide-07 .chapters button')].map(b => b.getAttribute('aria-pressed')).join() }));
   ok(ch.t >= 11.0 && ch.t < 13 && ch.on === 'false,false,true,false', `${label}: chapter 3 seeks to 11.0 s and becomes active (t=${ch.t.toFixed(2)}, ${ch.on})`);
   // Playback quality over 10 seconds
   await page.evaluate(() => { const v = document.getElementById('video-cabin'); v.currentTime = 0; });
@@ -337,7 +363,7 @@ async function phone(browser, base) {
       s.querySelectorAll('*').forEach(el => {
         if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
         const cs = getComputedStyle(el); if (cs.display === 'none') return;
-        if (el.closest('table, .maps')) return; // these scroll sideways inside their own box
+        if (el.closest('table')) return; // tables scroll sideways inside their own box
         const r = el.getBoundingClientRect();
         if (r.width && (r.right > S.right + 1.5 || r.left < S.left - 1.5)) out.push(el.tagName + '.' + el.className);
       });
@@ -358,18 +384,49 @@ async function content(browser, base) {
   const text = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.slide')].map(s => [s.id.slice(-2), s.textContent.replace(/\s+/g, ' ')])));
   const norm = s => String(s).replace(/\s+/g, ' ');
   const need = (slide, vals, what) => vals.forEach(v => ok(text[slide].includes(norm(v)), `slide ${slide}: "${v}" (${what}) appears exactly as written`));
-  for (const c of data.cabinPoints) if (c.show) { need('02', c.slide02, c.name); need('05', c.slide05, c.name); }
-  for (const m of data.methods) if (m.show) need(m.slide, [m.name, ...m.text], 'methods');
-  if (data.sensorTest.show) need(data.sensorTest.slide, data.sensorTest.text, 'sensor test');
-  if (data.roomCases.show) need(data.roomCases.slide, ['total', 'train', 'tune', 'test'].map(k => data.roomCases[k]), 'room cases');
-  const chapters = await page.evaluate(() => [...document.querySelectorAll('#slide-02 .chapters button')].map(b => [b.textContent.replace(/^\d/, '').trim(), parseFloat(b.getAttribute('data-t'))]));
-  data.videoChapters.chapters.forEach((c, n) => ok(chapters[n] && chapters[n][0] === c.label && chapters[n][1] === c.start, `slide 02: chapter "${c.label}" starts at ${c.start} s`));
-  // Notes: every main slide has a script section
-  for (let i = 1; i <= 9; i++) ok(new RegExp('^## 0' + i + ' ', 'm').test(script), `script has a section for slide 0${i}`);
-  // Words that must not appear on the slides
+  for (const c of data.cabinPoints) if (c.show) { need('02', [c.name, ...c.slide02], c.name); need('12', [c.name, ...c.slide12], c.name); }
+  for (const c of data.checks) need(c.slide, c.text, 'data.json checks');
+  // Slide 02: four cards in bus order, front to rear; cards 1 and 3 are highlighted at the end
+  await page.evaluate(() => Deck.go(1, Deck.stepsOf(1)));
+  const cards = await page.evaluate(() => [...document.querySelectorAll('#slide-02 .cards4 .pt')].map(li => [li.querySelector('b').textContent, li.classList.contains('hl')]));
+  ok(cards.map(c => c[0]).join('|') === data.cabinPoints.map(c => c.name).join('|'), `slide 02: cards in bus order (${cards.map(c => c[0]).join(', ')})`);
+  ok(cards.map(c => c[1]).join() === 'true,false,true,false', 'slide 02: first and third cards highlighted');
+  // Slide 05 bars: drawn from zero, lengths follow data.json, labels match data.json
+  const bars = await page.evaluate(() => [...document.querySelectorAll('#bars-05 li')].map(li => {
+    const t = li.querySelector('.bt').getBoundingClientRect(), b = li.querySelector('.bt i').getBoundingClientRect();
+    return { label: li.querySelector('.bl').textContent.trim(), value: li.querySelector('b').textContent.trim(), left: li.querySelector('.bt i').offsetLeft, w: li.querySelector('.bt i').offsetWidth, track: li.querySelector('.bt').clientWidth };
+  }));
+  const H = data.hiddenBlockTest.temperatureMAE_C, max = Math.max(...H.map(h => h[1]));
+  ok(bars.length === H.length && H.every(([lab, v], k) => bars[k].label === lab && bars[k].value === v.toFixed(2) + ' °C'), 'slide 05: bar labels and values come from data.json');
+  ok(bars.every((b, k) => Math.abs(b.left) < 0.5 && Math.abs(b.w / b.track - H[k][1] / max) < 0.01), `slide 05: bars start at zero and their lengths follow data.json (${bars.map(b => (b.w / b.track).toFixed(3)).join(', ')})`);
+  ok(text['05'].includes(data.hiddenBlockTest.points.toLocaleString('en-US')), 'slide 05: number of test points from data.json');
+  // Slide 07 chapters
+  const chapters = await page.evaluate(() => [...document.querySelectorAll('#slide-07 .chapters button')].map(b => [b.textContent.replace(/^\d/, '').trim(), parseFloat(b.getAttribute('data-t'))]));
+  ok(data.videoChapters.slide === '07', 'data.json: video chapters belong to slide 07');
+  data.videoChapters.chapters.forEach((c, n) => ok(chapters[n] && chapters[n][0] === c.label && chapters[n][1] === c.start, `slide 07: chapter "${c.label}" starts at ${c.start} s`));
+  // Story tracker on 02 to 09, Method 1/2 and 2/2
+  const tracks = await page.evaluate(() => [...document.querySelectorAll('.slide')].map(s => { const t = s.querySelector('.tracker'); return t ? [s.id.slice(-2), [...t.children].map(li => li.textContent).join('>'), (t.querySelector('[aria-current]') || {}).textContent] : null; }).filter(Boolean));
+  ok(tracks.map(t => t[0]).join() === '02,03,04,05,06,07,08,09', `tracker on slides 02 to 09 only (${tracks.map(t => t[0]).join()})`);
+  const wantCur = { '02': 'Problem', '03': 'Problem', '04': 'Method 1/2', '05': 'Method 2/2', '06': 'Framework', '07': 'Demo', '08': 'Next', '09': 'Next' };
+  ok(tracks.every(t => t[1].replace(/ [12]\/2/, '') === 'Problem>Method>Framework>Demo>Next' && t[2] === wantCur[t[0]]), 'tracker reads Problem → Method → Framework → Demo → Next, current step right on each slide');
+  // Notes: every main slide has a script section with a target that matches data.json
+  for (let i = 1; i <= 9; i++) {
+    const k = String(i).padStart(2, '0'), m = new RegExp('^## ' + k + ' .*\\nTarget: (\\d+) seconds', 'm').exec(script);
+    ok(m && +m[1] === data.targetSeconds[k], `script has a section for slide ${k} with the target from data.json`);
+  }
+  ok(!/^## 1\d /m.test(script), 'script has no sections past slide 09');
+  // Page title
+  ok(await page.title() === 'Sensora Bus: virtual sensing for bus cabins', 'page title');
+  // Words that must not appear: on the slides, in the notes, in the titles and alt texts
   const all = Object.values(text).join(' ');
-  for (const w of [/AI prediction/i, /CFD simulation of the video/i, /MLP|XGBoost|LightGBM/, /14,000/, /novel/i, /patent/i])
-    ok(!w.test(all), `slides do not contain ${w}`);
+  const attrs = await page.evaluate(() => [...document.querySelectorAll('[alt],[aria-label],[title],[data-title]')].map(e => [e.getAttribute('alt'), e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('data-title')].join(' ')).join(' ') + ' ' + document.title + ' ' + document.querySelector('meta[name=description]').content);
+  // Old wording from earlier versions is checked by private/check_site.py (run at the end), so it is not repeated here.
+  const banned = [/AI prediction/i, /CFD simulation/i, /MLP|XGBoost|LightGBM/, /novel/i, /patent/i, /comfort(?!able)/i, /energy sav/i, /validated on a real bus/i];
+  for (const w of banned) {
+    ok(!w.test(all.replace(/any energy or comfort claim/, '')), `slides do not contain ${w}`);
+    ok(!w.test(script), `notes do not contain ${w}`);
+    ok(!w.test(attrs), `titles and alt texts do not contain ${w}`);
+  }
   await page.close();
 }
 
