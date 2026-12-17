@@ -1,6 +1,6 @@
 # Speaker script
 
-Target: 10 minutes. The text is spoken by the presenter and shown in the notes panel.
+Target: about 9 minutes (545 seconds). The text is spoken by the presenter and shown in the notes panel.
 
 ## 01 Title
 Target: 30 seconds
@@ -23,7 +23,7 @@ So the answer depends on where we put the sensor. This also happens in buildings
 One sensor reads one place. But passengers are everywhere.
 
 ## 03 Virtual sensing and objectives
-Target: 50 seconds
+Target: 45 seconds
 
 We could add more sensors. But every sensor costs money to install and maintain. And we cannot hang a sensor in the middle of the aisle.
 
@@ -34,31 +34,33 @@ We have three objectives. First, estimate temperature and airflow at any point i
 In this talk, I will show you what we have done for the first two, and our plan for the third.
 
 ## 04 Method 1: how it works
-Target: 65 seconds
+Target: 55 seconds
 
 Here is the method, in four steps.
 
 First, we simulate the air with computational fluid dynamics, or CFD. It solves the physics of air and heat. For one bus case, it gives us about 1.2 million points.
 
-Second, we hide parts of the cabin. We cut the cabin into blocks of about half a metre. The AI model learns from 70 percent of the blocks. The other blocks are hidden from it, and we use them to choose and to test the model.
+Second, we split the cabin and let the model learn. We cut the cabin into whole blocks of about half a metre. 70 percent of the blocks are the training set: the AI model learns from them. 15 percent are the validation set: we use them to choose the model. The last 15 percent are the test set: we use them only for the final score. So the model is tested only on blocks it never saw in training.
 
 Third, the model, called PN, fills in the whole cabin. We give it the air-conditioning conditions and a position. It gives back the temperature and the airflow at that position. The full map takes about 0.2 seconds.
 
 Fourth, a few real sensors will correct the map. This step is planned. There are no sensors on the bus yet.
 
 ## 05 Method 2: key results
-Target: 80 seconds
+Target: 120 seconds
 
-So, does it work? Let me show you two key results.
+So, does it work? I have two key results: accuracy and physics.
 
-The first is accuracy. We tested only on the hidden blocks, so these are places the model had never seen. A simple estimate, filling in from the nearest known points, is wrong by 3.3 degrees on average. Our model is wrong by 1.2 degrees. So the error is less than half. For airspeed, the result is similar: 0.11 against 0.28 metres per second.
+First, accuracy. We score on a held-out test set: blocks of the cabin that the model never saw in training. We limit data leakage in three ways. We split by whole blocks, not by random points. We drop training points within five centimetres of the held-out blocks. And we choose the model on the validation set, and score the test set once.
 
-But 1.2 degrees is still large. It is about the same as the difference between the driver and the middle door. So we can see the general pattern, but we cannot trust small differences yet. The bright areas show where the error is large.
+The metric is mean absolute error. The baseline fills in from the nearest training points, and its error is about 3.3 degrees. Our model is at about 1.2 degrees. That is more than 60 percent lower. So copying nearby points is not enough. For airspeed, the error goes down from 0.28 to 0.11 metres per second.
 
-The second result is physics. In the simulation, the air that enters and the air that leaves agree within 0.1 percent. For the AI model, we also tried to add a rule: air cannot appear or disappear. The rule worked for the physics, but the airspeed became much worse. So we kept the model without it. Finding a better balance is still open.
+The model trained on only 70 percent of the blocks, but it rebuilt the general pattern of the whole cabin. This is the error map. Brighter means a larger error, so it shows us where to improve. An error of 1.2 degrees is fine for the general pattern. For small differences, we must reduce it, and that is our next goal.
+
+Second, physics. In the simulation, air in and air out agree within 0.1 percent. For the AI, we compared two versions, with and without a physics loss. This loss penalises the model when air appears or disappears. The result is a trade-off. The physics became better, but the airspeed error grew from 0.11 to 0.43. So we kept the model without it. Balancing the two losses is the next improvement.
 
 ## 06 Framework to apply
-Target: 55 seconds
+Target: 60 seconds
 
 These steps are not only for this bus. We see them as a framework.
 
@@ -69,18 +71,20 @@ From here, we see two directions. The first is other spaces, for example train c
 The second is control. Today, an air conditioner reacts to the air near its own sensor. With a virtual sensor, it could react to the air near the passengers. For the bus, we start with advice: the system suggests, and staff decide. Automatic control comes later, and only after testing.
 
 ## 07 Demo: the bus cabin
-Target: 60 seconds
-
-Now let me show you the demo. This is the cabin. Blue is 18 degrees, and red is 28. You can see that the air is not the same from front to rear, or from floor to ceiling.
-
-We put this into a web page. You can try it now: scan the code on the screen. Choose a zone, click the map, and read the temperature and the airspeed at that point. You can also switch between the simulation and the AI model, and see the error.
-
-Please remember what this is. It is one case: one weather condition and one group of passengers. All the results are stored, so nothing is calculated live. It shows that the method can draw a bus cabin. It does not show how well it works on a new trip.
-
-## 08 From demo to study
 Target: 65 seconds
 
-How can this demo become a real study? On a bus, people are heat sources, and they move. Our model has never seen that.
+Now let me show you the demo. This is the cabin. Blue is 18 degrees, and red is 28. The air is not the same from front to rear, or from floor to ceiling.
+
+We put our results into a web page. You can try it now: scan the code. Choose a zone, click the map, and read the temperature and the airspeed. You can also compare the AI with the simulation.
+
+The AI map is a full-field inference: about 1.2 million points in about 0.2 seconds. It includes blocks used in training, so we use it as an illustration. The accuracy on the earlier slide comes only from the held-out test set.
+
+About the scope: training and test come from the same case, and the results are stored. The next step is to test a completely new case, without training again.
+
+## 08 From demo to study
+Target: 60 seconds
+
+How can this demo become a real study? On a bus, people are heat sources, and they move. Our model has learned only one seating layout.
 
 So the first step is two new simulations. In the first, six riders sit at the front. In the second, the same six riders are at the rear. Everything else stays the same. Then we know how much the riders change the map.
 
@@ -89,11 +93,11 @@ After that, we see two possible topics. The first is sensor layout. If we have o
 Sensor layout can start from the simulations we have. Rider counting is only an idea today, and it needs new data and privacy approval.
 
 ## 09 Summary and questions
-Target: 45 seconds
+Target: 55 seconds
 
 Let me finish with three points.
 
-First, a virtual sensor can estimate the air where we have no real sensor. Second, on one bus case, it cuts the error to less than half of a simple estimate, but 1.2 degrees is not good enough yet. Third, the same steps can be used for other spaces and for control.
+First, a virtual sensor can estimate the air where we have no real sensor. Second, on our first bus case, the model cuts the temperature error by more than 60 percent against the baseline, on a held-out test set, and it draws the whole cabin in about 0.2 seconds. The next step is to bring the error below 1.2 degrees. Third, these steps form a framework that can grow to other spaces and to control.
 
 I would like your advice on three things. Can we run the two new bus simulations? Which topic should come first: sensor layout or rider counting? And how accurate must the map be, in degrees, to be useful?
 

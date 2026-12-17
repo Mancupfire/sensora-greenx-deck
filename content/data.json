@@ -1,5 +1,5 @@
 {
- "note": "Bus only. Numbers come from the bus demo's metrics.json (run 20261110T025048Z) and the stored probe values.",
+ "note": "Bus only. Numbers come from the bus demo's metrics.json (run 20261110T025048Z) and the stored probe values. Split by whole blocks: 70% train, 15% validation, 15% test. Train and validation scores of PN were given by the presenter.",
  "cabinPoints": [
   {
    "name": "Driver's head",
@@ -101,16 +101,16 @@
    }
   ]
  },
- "hiddenBlockTest": {
+ "heldOutTest": {
   "slide": "05",
   "points": 156444,
   "temperatureMAE_C": [
    [
-    "One average value for the whole cabin",
+    "Mean of the training data",
     3.64
    ],
    [
-    "Fill in from the nearest known points",
+    "Baseline: nearest training points",
     3.25
    ],
    [
@@ -119,21 +119,32 @@
    ]
   ],
   "airspeedMAE_ms": {
-   "nearest": 0.28,
+   "baseline": 0.28,
    "ai": 0.11,
-   "aiWithAirRule": 0.43
+   "aiWithPhysicsLoss": 0.43
+  },
+  "cutVsBaselinePercent": 62,
+  "split": {
+   "train": 70,
+   "validation": 15,
+   "test": 15
+  },
+  "pnTemperatureMAE_C": {
+   "train": 0.62,
+   "validation": 1.27,
+   "test": 1.24
   }
  },
  "targetSeconds": {
   "01": 30,
   "02": 55,
-  "03": 50,
-  "04": 65,
-  "05": 80,
-  "06": 55,
-  "07": 60,
-  "08": 65,
-  "09": 45
+  "03": 45,
+  "04": 55,
+  "05": 120,
+  "06": 60,
+  "07": 65,
+  "08": 60,
+  "09": 55
  },
  "checks": [
   {
@@ -155,9 +166,11 @@
    "slide": "04",
    "text": [
     "1.2 million",
-    "70%",
-    "15%",
-    "0.2 s"
+    "70% train",
+    "15% validation",
+    "15% test",
+    "0.2 s",
+    "Planned: no sensors on the bus yet"
    ]
   },
   {
@@ -166,11 +179,20 @@
     "3.64 °C",
     "3.25 °C",
     "1.24 °C",
+    "62% vs baseline",
     "0.11 m/s",
     "0.28 m/s",
     "0.43 m/s",
     "0.1%",
-    "156,444"
+    "156,444",
+    "5 cm",
+    "How we limit data leakage"
+   ]
+  },
+  {
+   "slide": "07",
+   "text": [
+    "1.2 million points in 0.2 s"
    ]
   },
   {
@@ -178,6 +200,14 @@
    "text": [
     "No data yet",
     "Two new simulations"
+   ]
+  },
+  {
+   "slide": "09",
+   "text": [
+    "more than 60%",
+    "0.2 s",
+    "below 1.2 °C"
    ]
   },
   {
@@ -196,7 +226,10 @@
     "1.21 °C",
     "2.62 °C",
     "4.74 °C",
-    "1.88 °C"
+    "1.88 °C",
+    "0.62 °C",
+    "1.27 °C",
+    "Baseline: nearest training points"
    ]
   },
   {

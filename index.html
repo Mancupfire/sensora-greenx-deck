@@ -139,9 +139,9 @@
     <div class="objectives">
       <h3>Objectives</h3>
       <ol>
-        <li data-step="1">Estimate temperature and airflow at any point in the cabin.</li>
-        <li data-step="1" style="--d:1">Check the accuracy and the physics.</li>
-        <li data-step="1" style="--d:2">Build a framework for other spaces and for control.</li>
+        <li data-step="1"><span>Estimate temperature and airflow at any point in the cabin.<span class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>Done on one bus case</span></span></li>
+        <li data-step="1" style="--d:1"><span>Check the accuracy and the physics.<span class="chip is-blue"><svg class="ico"><use href="#i-result"/></svg>Done on one bus case</span></span></li>
+        <li data-step="1" style="--d:2"><span>Build a framework for other spaces and for control.<span class="chip is-teal"><svg class="ico"><use href="#i-propose"/></svg>Planned</span></span></li>
       </ol>
     </div>
   </div>
@@ -168,10 +168,10 @@
     </div>
     <svg class="ico step-arrow" data-step="1" aria-hidden="true"><use href="#i-arrow"/></svg>
     <div class="step" data-step="1">
-      <figure class="dark"><img src="assets/img/bus-map-blocks.png" alt="The same map with hidden blocks marked by stripes"></figure>
-      <h3><i>2</i>Hide and learn</h3>
-      <p>The AI learns from 70% of the cabin blocks. 15% choose the model, 15% test it.</p>
-      <p class="legend"><span class="sw sw-blue"></span>blue stripes: used to choose <span class="sw sw-orange"></span>orange stripes: used to test</p>
+      <figure class="dark"><img src="assets/img/bus-map-blocks.png" alt="The same map with the held-out validation and test blocks marked by stripes"></figure>
+      <h3><i>2</i>Split and learn</h3>
+      <p>Whole blocks of the cabin: 70%&nbsp;train, 15%&nbsp;validation, 15%&nbsp;test.</p>
+      <p class="legend"><span class="lg"><span class="sw sw-blue"></span>validation: used to choose the model</span><span class="lg"><span class="sw sw-orange"></span>test: used only for the final score</span></p>
     </div>
     <svg class="ico step-arrow" data-step="2" aria-hidden="true"><use href="#i-arrow"/></svg>
     <div class="step" data-step="2">
@@ -188,7 +188,7 @@
     </div>
   </div>
   <div class="closing" data-step="4">
-    <p class="takeaway">The model is tested only on places it never saw.</p>
+    <p class="takeaway">The model is tested only on blocks it never saw in training.</p>
     <p class="nextq">Does it work? <svg class="ico"><use href="#i-arrow"/></svg></p>
   </div>
   <p class="source">Sensora bus model PN-DeepONet. Blocks of about 0.5 m with a 5 cm buffer. Time on one RTX 5090. CFD: computational fluid dynamics.</p>
@@ -197,39 +197,47 @@
 <!-- ===================== 05 Method 2 of 2 ===================== -->
 <section class="slide" id="slide-05" data-title="Method 2 of 2: key results" data-steps="3">
   <div class="slide-head">
-    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Key results: hidden blocks of one bus case</p>
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Key results: held-out blocks of one bus case</p>
     <ol class="tracker" aria-label="Story"><li>Problem</li><li aria-current="step">Method 2/2</li><li>Framework</li><li>Demo</li><li>Next</li></ol>
   </div>
-  <h2 class="headline">AI cuts the error to less than half of a simple estimate</h2>
-  <p class="summary">Tested only on hidden blocks: places the model never saw.</p>
+  <h2 class="headline">AI cuts the temperature error by more than 60% against the baseline</h2>
+  <p class="summary">Held-out test set: whole blocks that the model never saw in training.</p>
   <div class="content g-05">
     <div class="acc">
-      <h3>1 Accuracy <small>average temperature error (MAE), lower is better</small></h3>
+      <h3>1 Accuracy <small>temperature MAE, lower is better</small></h3>
       <ul class="bars" id="bars-05">
-        <li><span class="bl">One average value for the whole cabin</span><span class="bt"><i style="--v:3.64"></i></span><b>3.64 °C</b></li>
-        <li><span class="bl">Fill in from the nearest known points</span><span class="bt"><i style="--v:3.25"></i></span><b>3.25 °C</b></li>
-        <li class="is-ai"><span class="bl">Our AI model</span><span class="bt"><i style="--v:1.24"></i></span><b>1.24 °C</b></li>
+        <li><span class="bl">Mean of the training data</span><span class="bt"><i style="--v:3.64"></i></span><b>3.64 °C</b></li>
+        <li><span class="bl">Baseline: nearest training points</span><span class="bt"><i style="--v:3.25"></i></span><b>3.25 °C</b></li>
+        <li class="is-ai"><span class="bl">Our AI model</span><span class="bt"><i style="--v:1.24"></i><em class="cut">−62% vs baseline</em></span><b>1.24 °C</b></li>
       </ul>
-      <p class="air">Airspeed error: 0.11 m/s, against 0.28 m/s for the nearest points.</p>
+      <p class="air">Airspeed MAE: 0.11 m/s, against 0.28 m/s for the baseline.</p>
       <figure class="err" data-step="1">
-        <img src="assets/img/bus-map-error.png" alt="Map of the temperature error of the AI model at 1.10 m height; brighter means a larger error">
-        <figcaption class="caption">Temperature error of the AI model at 1.10 m height. Brighter means larger.</figcaption>
+        <img src="assets/img/bus-map-error.png" alt="Map of the temperature error of the AI model at 1.10 m height over the whole cabin, training blocks included; brighter means a larger error">
+        <figcaption class="caption">Error map at 1.10 m height, brighter means larger. Whole cabin, training blocks included. The scores above use test blocks only.</figcaption>
       </figure>
     </div>
     <div class="phys">
+      <div class="leak">
+        <h4>How we limit data leakage</h4>
+        <ul>
+          <li>Split by block, not by random point</li>
+          <li>Drop training points within 5&nbsp;cm of held-out blocks</li>
+          <li>Choose the model on validation, score the test once</li>
+        </ul>
+      </div>
       <h3>2 Physics</h3>
       <ul class="ph">
         <li data-step="2"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Simulation:</b> air in and air out agree within&nbsp;0.1%.</span></li>
-        <li data-step="2" style="--d:1"><svg class="ico c-amber"><use href="#i-alert"/></svg><span><b>AI model:</b> adding a rule that air cannot appear or disappear improved the physics, but the airspeed error grew from 0.11 to 0.43&nbsp;m/s. We kept the model without the rule.</span></li>
+        <li data-step="2" style="--d:1"><svg class="ico c-amber"><use href="#i-alert"/></svg><span><b>Trade-off:</b> a physics loss improved the physics, but airspeed MAE grew from 0.11 to 0.43&nbsp;m/s. We kept the model without it.</span></li>
       </ul>
-      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> 1.2 °C is still large: about the same as the difference between the driver and the middle door. One case only. The simulation itself is not yet checked against measurements.</span></p>
+      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> 1.2 °C is still large for small differences. Train and test come from the same case. The simulation is not yet checked against measurements.</span></p>
     </div>
   </div>
   <div class="closing" data-step="3">
     <p class="takeaway">Good for the general pattern, not yet for small differences.</p>
     <p class="nextq">Where can we use it? <svg class="ico"><use href="#i-arrow"/></svg></p>
   </div>
-  <p class="source">Sensora bus model, spatial test: 156,444 air points in hidden blocks, scored once. Average over points, not over volume.</p>
+  <p class="source">Sensora bus model, spatial test: 156,444 air points in held-out test blocks, scored once. Average over points, not over volume.</p>
 </section>
 
 <!-- ===================== 06 Framework ===================== -->
@@ -305,7 +313,7 @@
         <button type="button" data-t="11.0" aria-pressed="false"><b>3</b>Airspeed, floor to ceiling</button>
         <button type="button" data-t="16.2" aria-pressed="false"><b>4</b>Temperature at seated head height</button>
       </div>
-      <p class="caption">How to read: colour shows air temperature, from 18 °C (blue) to 28 °C (red), or airspeed. Grey shapes are people and seats.</p>
+      <p class="caption">Colour: 18 °C (blue) to 28 °C (red), or airspeed. Grey: people and seats.</p>
     </div>
     <div class="side">
       <div class="try" data-step="1">
@@ -314,6 +322,7 @@
           <li>Choose a zone.</li>
           <li>Click the map.</li>
           <li>Read temperature and airspeed.</li>
+          <li>Compare the AI with the simulation.</li>
         </ol>
       </div>
       <div class="qr-row" data-step="1" style="--d:1">
@@ -323,13 +332,14 @@
         <div>
           <p class="scan">Scan with your phone, or:</p>
           <a class="demo-link" href="https://mancupfire.github.io/sensora-bus-digital-twin/#overview" target="_blank" rel="noopener"><svg class="ico"><use href="#i-open"/></svg>Open the live demo</a>
+          <p class="ffi"><b>Full-field inference:</b> about 1.2 million points in 0.2&nbsp;s</p>
         </div>
       </div>
-      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> One weather condition, one group of passengers. Stored results, nothing is calculated live.</span></p>
+      <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Limit:</b> One case. The AI map includes training blocks. Stored results, nothing is calculated live.</span></p>
     </div>
   </div>
   <div class="closing wide-take" data-step="2">
-    <p class="takeaway">The method can draw a bus cabin. A new trip is not tested yet.</p>
+    <p class="takeaway">The method can draw a whole bus cabin. A completely new case is not tested yet.</p>
     <p class="nextq">How does it become a study? <svg class="ico"><use href="#i-arrow"/></svg></p>
   </div>
   <p class="source">Sensora web demo with stored bus model results.</p>
@@ -351,7 +361,7 @@
           <img class="print-poster" src="assets/video/heat-sources-poster.jpg" alt="">
           <button class="play-btn" type="button" hidden><svg class="ico"><use href="#i-play"/></svg>Play video</button>
         </div>
-        <figcaption class="caption">People are heat sources, and they move. The model has never seen this.</figcaption>
+        <figcaption class="caption">People are heat sources, and they move. The model has learned only one seating layout.</figcaption>
       </figure>
       <div class="first-step" data-step="1">
         <div class="fs-text">
@@ -407,11 +417,14 @@
   <h2 class="headline">Virtual sensing: a method, a framework and a bus demo</h2>
   <p class="summary">What we have today, and where we need your advice.</p>
   <div class="content g-09">
+    <div class="sum-col">
     <ul class="sum3">
-      <li data-step="1"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Method:</b> error cut to less than half of a simple estimate, on one bus case</span></li>
-      <li data-step="1" style="--d:1"><svg class="ico c-teal"><use href="#i-propose"/></svg><span><b>Framework:</b> other spaces and control</span></li>
-      <li data-step="1" style="--d:2"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Demo:</b> open to everyone, one case so far</span></li>
+      <li data-step="1"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Method:</b> temperature error cut by more than 60% against the baseline, on held-out blocks of one bus case</span></li>
+      <li data-step="1" style="--d:1"><svg class="ico c-teal"><use href="#i-propose"/></svg><span><b>Framework:</b> other spaces and control, planned</span></li>
+      <li data-step="1" style="--d:2"><svg class="ico c-blue"><use href="#i-result"/></svg><span><b>Demo:</b> whole cabin in 0.2&nbsp;s, open to everyone, one case so far</span></li>
     </ul>
+    <p class="next-line" data-step="1" style="--d:3"><svg class="ico"><use href="#i-arrow"/></svg><span><b>Next:</b> bring the error below 1.2&nbsp;°C and test a completely new case</span></p>
+    </div>
     <div class="ask" data-step="2">
       <h3>We would like your advice</h3>
       <ol>
@@ -430,20 +443,30 @@
 <section class="slide backup" id="slide-10" data-title="Key terms" data-steps="0">
   <div class="slide-head"><span></span><p class="backup-tag">Backup</p></div>
   <h2 class="headline">Key terms in plain words</h2>
-  <div class="content">
+  <div class="content g-10">
     <table class="data t-10">
       <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><th>CFD</th><td>Computational fluid dynamics. A physics simulation of how air and heat move.</td></tr>
         <tr><th>Virtual sensor</th><td>A model that estimates the air at a place with no real sensor.</td></tr>
         <tr><th>PN</th><td>Our AI model, PN-DeepONet. It learns from simulation and fills in the map.</td></tr>
-        <tr><th>Hidden blocks</th><td>Parts of the cabin that the AI does not see while it learns.</td></tr>
-        <tr><th>MAE</th><td>The average size of the error.</td></tr>
-        <tr><th>RMSE</th><td>Like MAE, but large errors count more.</td></tr>
         <tr><th>Zone</th><td>One part of the cabin: driver, front, middle or rear.</td></tr>
         <tr><th>Calibration</th><td>Comparing sensors side by side and removing their fixed errors.</td></tr>
         <tr><th>HVAC</th><td>Heating, ventilation and air conditioning.</td></tr>
         <tr><th>Steady case</th><td>The air does not change with time.</td></tr>
+      </tbody>
+    </table>
+    <table class="data t-10">
+      <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><th>Held-out blocks</th><td>Parts of the cabin that the AI does not see while it learns.</td></tr>
+        <tr><th>Held-out test set</th><td>Data kept apart and used only for the final score.</td></tr>
+        <tr><th>Baseline</th><td>A simple method to compare with.</td></tr>
+        <tr><th>Data leakage</th><td>When test information reaches the training.</td></tr>
+        <tr><th>MAE</th><td>The average size of the error.</td></tr>
+        <tr><th>RMSE</th><td>Like MAE, but large errors count more.</td></tr>
+        <tr><th>Physics loss</th><td>A penalty when a prediction breaks a physical rule.</td></tr>
+        <tr><th>Full-field inference</th><td>The model predicts every point of the cabin.</td></tr>
       </tbody>
     </table>
   </div>
@@ -452,16 +475,16 @@
 <!-- ===================== 11 Backup: all test scores ===================== -->
 <section class="slide backup" id="slide-11" data-title="All test scores" data-steps="0">
   <div class="slide-head">
-    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Result: hidden test blocks of one bus case</p>
+    <p class="status is-blue"><svg class="ico"><use href="#i-result"/></svg>Result: held-out test blocks of one bus case</p>
     <p class="backup-tag">Backup</p>
   </div>
-  <h2 class="headline">All test scores on the hidden blocks</h2>
+  <h2 class="headline">All test scores on the held-out test blocks</h2>
   <div class="content g-11">
     <table class="data t-11">
       <thead><tr><th>Method</th><th class="num">Temperature MAE</th><th class="num">Temperature RMSE</th><th class="num">Airspeed MAE</th></tr></thead>
       <tbody>
-        <tr><th>One average value</th><td class="num">3.64 °C</td><td class="num">4.54 °C</td><td class="num">0.51 m/s</td></tr>
-        <tr><th>Nearest known points</th><td class="num">3.25 °C</td><td class="num">5.00 °C</td><td class="num">0.28 m/s</td></tr>
+        <tr><th>Mean of the training data</th><td class="num">3.64 °C</td><td class="num">4.54 °C</td><td class="num">0.51 m/s</td></tr>
+        <tr><th>Baseline: nearest training points</th><td class="num">3.25 °C</td><td class="num">5.00 °C</td><td class="num">0.28 m/s</td></tr>
         <tr><th>AI, basic model</th><td class="num">1.29 °C</td><td class="num">2.57 °C</td><td class="num">0.12 m/s</td></tr>
         <tr class="is-pick"><th>AI, PN (our choice)</th><td class="num">1.24 °C</td><td class="num">2.52 °C</td><td class="num">0.11 m/s</td></tr>
         <tr><th>AI, PN with the air rule</th><td class="num">1.21 °C</td><td class="num">2.62 °C</td><td class="num">0.43 m/s</td></tr>
@@ -471,9 +494,10 @@
       <li>95% of the points have a temperature error below 4.74 °C (PN).</li>
       <li>On surfaces, PN is worse: 1.88 °C and 0.51 m/s.</li>
       <li>The basic model is close to PN, so the choice of model matters less than the tests that are missing.</li>
+      <li>PN temperature MAE: training 0.62 °C, validation 1.27 °C, test 1.24 °C. We report the test score.</li>
     </ul>
   </div>
-  <p class="source">Sensora bus model, spatial test: 156,444 air points in hidden test blocks, scored once. Average over points, not over volume.</p>
+  <p class="source">Sensora bus model, spatial test: 156,444 air points in held-out test blocks, scored once. Average over points, not over volume.</p>
 </section>
 
 <!-- ===================== 12 Backup: four example points ===================== -->
@@ -496,7 +520,7 @@
         <tr class="is-new"><th>Rear seat<span class="tag">new to AI</span></th><td class="num">22.49</td><td class="num">22.36</td><td class="num">0.02</td><td class="num"><span class="warn"><svg class="ico"><use href="#i-alert"/></svg>0.14</span></td></tr>
       </tbody>
     </table>
-    <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Caution:</b> These four points are better than the average. The average error in hidden blocks is 1.24 °C.</span></p>
+    <p class="limit"><svg class="ico"><use href="#i-alert"/></svg><span><b>Caution:</b> These four points are better than the average. The average error in held-out test blocks is 1.24 °C.</span></p>
   </div>
   <p class="source">Stored probe values of the bus demo. CFD: simulation. AI: PN model.</p>
 </section>

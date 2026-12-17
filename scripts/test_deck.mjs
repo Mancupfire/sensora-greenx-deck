@@ -255,7 +255,7 @@ async function keyboardAndPanels(ctx, page, label) {
   await page.keyboard.press('n'); await page.waitForTimeout(600);
   const n = await page.evaluate(() => ({ open: !document.getElementById('notes').hidden, text: document.getElementById('notes-body').textContent, meta: document.getElementById('notes-meta').textContent }));
   ok(n.open && n.text.includes('So we use a virtual sensor.'), `${label}: N opens notes with the script of slide 03`);
-  ok(/Target 00:50/.test(n.meta) && /02:15 of 08:25/.test(n.meta), `${label}: notes show target time and running total (got "${n.meta}")`);
+  ok(/Target 00:45/.test(n.meta) && /02:10 of 09:05/.test(n.meta), `${label}: notes show target time and running total (got "${n.meta}")`);
   ok((await page.evaluate(layoutProbe, 'slide-03')).length === 0, `${label}: slide 03 still fits with notes open`);
   await page.screenshot({ path: path.join(SHOTS, `${label}-notes.png`) });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -396,10 +396,10 @@ async function content(browser, base) {
     const t = li.querySelector('.bt').getBoundingClientRect(), b = li.querySelector('.bt i').getBoundingClientRect();
     return { label: li.querySelector('.bl').textContent.trim(), value: li.querySelector('b').textContent.trim(), left: li.querySelector('.bt i').offsetLeft, w: li.querySelector('.bt i').offsetWidth, track: li.querySelector('.bt').clientWidth };
   }));
-  const H = data.hiddenBlockTest.temperatureMAE_C, max = Math.max(...H.map(h => h[1]));
+  const H = data.heldOutTest.temperatureMAE_C, max = Math.max(...H.map(h => h[1]));
   ok(bars.length === H.length && H.every(([lab, v], k) => bars[k].label === lab && bars[k].value === v.toFixed(2) + ' °C'), 'slide 05: bar labels and values come from data.json');
   ok(bars.every((b, k) => Math.abs(b.left) < 0.5 && Math.abs(b.w / b.track - H[k][1] / max) < 0.01), `slide 05: bars start at zero and their lengths follow data.json (${bars.map(b => (b.w / b.track).toFixed(3)).join(', ')})`);
-  ok(text['05'].includes(data.hiddenBlockTest.points.toLocaleString('en-US')), 'slide 05: number of test points from data.json');
+  ok(text['05'].includes(data.heldOutTest.points.toLocaleString('en-US')), 'slide 05: number of test points from data.json');
   // Slide 07 chapters
   const chapters = await page.evaluate(() => [...document.querySelectorAll('#slide-07 .chapters button')].map(b => [b.textContent.replace(/^\d/, '').trim(), parseFloat(b.getAttribute('data-t'))]));
   ok(data.videoChapters.slide === '07', 'data.json: video chapters belong to slide 07');
